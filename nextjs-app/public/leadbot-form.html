@@ -20,6 +20,20 @@
     [class*="lf-header"],
     [class*="form-header"] { display: none !important; }
     #leadforms-embd-form { width: 100%; min-height: 100%; }
+    /* Daylight contrast fixes for progress bar, percentages, and labels */
+    [class*="progress"], [class*="percentage"], [class*="step-count"], [class*="step-indicator"] {
+      color: #0f1623 !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+    }
+    /* Ensure unselected options do not appear solid green */
+    .leadforms-option:not(.selected):not(.active),
+    button.option:not(.selected):not(.active),
+    [class*="option-card"]:not([class*="selected"]):not([class*="active"]) {
+      background-color: #ffffff !important;
+      color: #1e293b !important;
+      border: 1.5px solid #e2e8f0 !important;
+    }
     /* Fallback font override — prevents CORS request for AvenirLTStdBlack */
     @font-face {
       font-family: 'AvenirLTStdBlack';
@@ -52,7 +66,10 @@
               node.nodeValue = node.nodeValue.replace(/solutions that fits/g, 'solutions that fit');
             }
             if (node.nodeValue.includes('coverage for .')) {
-              node.nodeValue = node.nodeValue.replace(/coverage for \./g, 'coverage.');
+              node.nodeValue = node.nodeValue.replace(/coverage for \./g, 'life insurance coverage.');
+            }
+            if (/do you currently have (life )?insurance|existing insurance/i.test(node.nodeValue)) {
+              node.nodeValue = "How much coverage are you looking for?";
             }
           }
         }

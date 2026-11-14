@@ -10,10 +10,12 @@ interface Props {
 export default function QuoteModal({ open, onClose }: Props) {
   const { lang } = useLang();
   const [iframeLoading, setIframeLoading] = useState(true);
+  const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (!open) {
       setIframeLoading(true);
+      setClosing(false);
       return;
     }
     document.body.style.overflow = "hidden";
@@ -24,21 +26,22 @@ export default function QuoteModal({ open, onClose }: Props) {
     if (!open) return;
     const h = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (document.activeElement instanceof HTMLElement) {
-          document.activeElement.blur();
-        }
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
+  }, [open]);
 
   const handleClose = () => {
+    setClosing(true);
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
-    onClose();
+    setTimeout(() => {
+      onClose();
+      setClosing(false);
+    }, 40);
   };
 
   if (!open) return null;
@@ -54,9 +57,14 @@ export default function QuoteModal({ open, onClose }: Props) {
         background: "rgba(15,22,35,0.6)",
         backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)",
         animation: "modal-fade 0.2s ease",
+        opacity: closing ? 0 : 1,
+        transition: "opacity 0.05s ease",
       }} />
 
-      <div onClick={(e) => e.stopPropagation()} className="quote-modal">
+      <div onClick={(e) => e.stopPropagation()} className="quote-modal" style={{
+        opacity: closing ? 0 : 1,
+        transition: "opacity 0.05s ease",
+      }}>
         {/* Green header */}
         <div style={{
           background: "var(--green)", padding: "14px 20px",

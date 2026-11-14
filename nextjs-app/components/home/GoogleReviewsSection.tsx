@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { useLang } from "@/lib/i18n";
 
 interface GoogleReview {
   author_name: string;
@@ -92,6 +93,8 @@ function ReviewSkeleton() {
 }
 
 export default function GoogleReviewsSection() {
+  const { lang } = useLang();
+  const isFr = lang === "fr";
   const [placeData, setPlaceData] = useState<PlaceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,12 +126,12 @@ export default function GoogleReviewsSection() {
             url: r.url,
           });
         } else {
-          setError("Failed to load reviews");
+          setError(isFr ? "Impossible de charger les avis" : "Failed to load reviews");
         }
       })
-      .catch(() => setError("Failed to load reviews"))
+      .catch(() => setError(isFr ? "Impossible de charger les avis" : "Failed to load reviews"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [isFr]);
 
   // Don't render if no data and not loading
   if (!loading && !placeData) {
@@ -146,7 +149,7 @@ export default function GoogleReviewsSection() {
           <div className="gr-header-left">
             <div className="gr-google-badge">
               <GoogleLogo size={28} />
-              <span>Google Reviews</span>
+              <span>{isFr ? "Avis Google" : "Google Reviews"}</span>
             </div>
             {placeData && (
               <div className="gr-rating-summary">
@@ -154,7 +157,9 @@ export default function GoogleReviewsSection() {
                 <div className="gr-rating-details">
                   <Stars rating={Math.round(placeData.rating || 5)} size={20} />
                   <span className="gr-review-count">
-                    Based on {placeData.totalReviews || 0} review{placeData.totalReviews !== 1 ? "s" : ""}
+                    {isFr
+                      ? `Basé sur ${placeData.totalReviews || 0} avis`
+                      : `Based on ${placeData.totalReviews || 0} review${placeData.totalReviews !== 1 ? "s" : ""}`}
                   </span>
                 </div>
               </div>
@@ -166,7 +171,7 @@ export default function GoogleReviewsSection() {
             rel="noopener noreferrer"
             className="gr-write-review-btn"
           >
-            Write a Review
+            {isFr ? "Laisser un avis" : "Write a Review"}
           </a>
         </div>
 
@@ -183,11 +188,11 @@ export default function GoogleReviewsSection() {
           </div>
         ) : error ? (
           <div className="gr-error">
-            <p>Unable to load Google Reviews. <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">View on Google Maps</a></p>
+            <p>{isFr ? "Impossible de charger les avis Google." : "Unable to load Google Reviews."} <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">{isFr ? "Voir sur Google Maps" : "View on Google Maps"}</a></p>
           </div>
         ) : displayReviews.length === 0 ? (
           <div className="gr-empty">
-            <p>No reviews yet. Be the first to review!</p>
+            <p>{isFr ? "Aucun avis pour l'instant. Soyez le premier à donner votre avis !" : "No reviews yet. Be the first to review!"}</p>
           </div>
         ) : (
           <div 

@@ -363,13 +363,13 @@ export default function Header() {
           cursor: pointer; user-select: none;
         }
         .lang-toggle-label {
-          font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
-          color: rgba(255,255,255,0.5); transition: color 0.2s;
+          font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+          color: rgba(255,255,255,0.85); transition: color 0.2s;
         }
-        .lang-toggle-label--active { color: #fff; }
+        .lang-toggle-label--active { color: #ffffff; font-weight: 900; }
         .lang-toggle-track {
           width: 36px; height: 20px;
-          background: rgba(255,255,255,0.2);
+          background: rgba(255,255,255,0.4);
           border-radius: 12px; position: relative;
           transition: background 0.2s;
         }

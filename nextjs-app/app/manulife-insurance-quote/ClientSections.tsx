@@ -111,7 +111,7 @@ export function ManulifeInfoSection() {
     { year: "1925", text: isFr ? "Bureau principal au 200, rue Bloor, Toronto." : "Head office at 200 Bloor Street, Toronto officially opens." },
     { year: "1942", text: isFr ? "Première compagnie nord-américaine à offrir une assurance vie aux personnes atteintes de diabète." : "First North American company to offer life insurance to people living with diabetes." },
     { year: "1993", text: isFr ? "Lancement de Banque Manuvie — première compagnie d'assurance canadienne à ouvrir une banque." : "Manulife Bank launches — first Canadian insurance company to open a bank." },
-    { year: "1999", text: isFr ? "Entre en Bourse — plus grande introduction en Bourse de l'histoire du Canada à l'époque." : "Goes public on TSX, NYSE, SEHK and PSE — largest IPO in Canada's history at the time." },
+    { year: "1999", text: isFr ? "Entre en Bourse sur le TSX, le NYSE, le SEHK et le PSE — recueillant 2,5 milliards $ dans la plus grande introduction en Bourse de l'histoire du Canada à l'époque." : "Goes public on TSX, NYSE, SEHK and PSE — raising $2.5 billion in the largest IPO in Canada's history at the time." },
     { year: "2004", text: isFr ? "Fusion avec John Hancock — devient le plus grand assureur vie au Canada à l'époque." : "Merger with John Hancock — becomes the largest life insurer in Canada at that time." },
     { year: "2016", text: isFr ? "Premier assureur au Canada à offrir une assurance vie aux personnes séropositives." : "First insurer in Canada to offer life insurance to people who are HIV positive." },
   ];
