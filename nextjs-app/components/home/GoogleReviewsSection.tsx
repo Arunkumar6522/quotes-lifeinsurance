@@ -248,7 +248,7 @@ export default function GoogleReviewsSection() {
         </div>
       </div>
 
-      <style>{`
+      <style suppressHydrationWarning>{`
         .google-reviews-section {
           padding: 80px 0;
           background: #f8faf9;

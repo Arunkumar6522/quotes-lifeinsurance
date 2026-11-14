@@ -148,7 +148,7 @@ export default function HeroSection({
         </div>
       </div>
 
-      <style>{`
+      <style suppressHydrationWarning>{`
         .hero-section { background: #f4f6f8; position: relative; }
         .hero-container { padding-top: 60px; padding-bottom: 60px; }
         .hero-grid { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: flex-start; }
