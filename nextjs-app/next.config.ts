@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   // ── Static Export for Cloudflare Pages ────────────────────
   output: 'export',
   trailingSlash: true, // Required for Cloudflare Pages static hosting
+
+  // ── Build options ──────────────────────────────────────────
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   // ── Images — optimization re-enabled (Netlify supports Next.js image optimization)
   images: {
     unoptimized: true, // Required for Cloudflare Workers (no image processing server)

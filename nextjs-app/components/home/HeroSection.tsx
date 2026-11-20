@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
@@ -26,11 +26,45 @@ function buildFormDoc(token: string) {
     body::-webkit-scrollbar{display:none}
     [class*="leadforms-header"],[class*="lf-header"],[class*="form-header"]{display:none!important}
     #leadforms-embd-form{width:100%;min-height:100%}
+    /* Daylight contrast fixes for progress bar, percentages, and labels */
+    [class*="progress"],[class*="percentage"],[class*="step-count"],[class*="step-indicator"]{color:#0f1623!important;font-weight:800!important;opacity:1!important}
+    /* Ensure unselected options do not appear solid green */
+    .leadforms-option:not(.selected):not(.active),
+    button.option:not(.selected):not(.active),
+    [class*="option-card"]:not([class*="selected"]):not([class*="active"]) {
+      background-color:#ffffff!important;color:#1e293b!important;border:1.5px solid #e2e8f0!important;
+    }
   </style>
 </head>
 <body>
   <div id="leadforms-embd-form"></div>
   <script>
+    (function() {
+      function patchFormText() {
+        var walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue) {
+            if (node.nodeValue.indexOf('solutions that fits') !== -1) {
+              node.nodeValue = node.nodeValue.replace(/solutions that fits/g, 'solutions that fit');
+            }
+            if (node.nodeValue.indexOf('coverage for .') !== -1) {
+              node.nodeValue = node.nodeValue.replace(/coverage for \\./g, 'life insurance coverage.');
+            }
+            if (/do you currently have (life )?insurance|existing insurance/i.test(node.nodeValue)) {
+              node.nodeValue = "How much coverage are you looking for?";
+            }
+            if (/avez-vous (déjà )?une assurance vie/i.test(node.nodeValue)) {
+              node.nodeValue = "Quel montant de couverture recherchez-vous ?";
+            }
+          }
+        }
+      }
+      var observer = new MutationObserver(patchFormText);
+      observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      if (document.readyState !== 'loading') patchFormText();
+      else document.addEventListener('DOMContentLoaded', patchFormText);
+    })();
     window.addEventListener('load',function(){window.scrollTo(0,0);document.body.scrollTop=0;});
     try{history.replaceState(null,'','/');}catch(e){}
     window.form_token="${token}";
@@ -43,7 +77,16 @@ function buildFormDoc(token: string) {
 const TOKEN_EN = "GLFT-SLXXIK16MWTFAIC7BTF8VQAQO5O";
 const TOKEN_FR = "GLFT-3XAH9YY98KG1NPVKWXCSSJU5S38";
 
-export default function HeroSection({ overrideH1a, overrideH1b, overrideSub, overrideH1aFr, overrideH1bFr, overrideSubFr, carrierLogo, carrierName }: {
+export default function HeroSection({
+  overrideH1a,
+  overrideH1b,
+  overrideSub,
+  overrideH1aFr,
+  overrideH1bFr,
+  overrideSubFr,
+  carrierLogo,
+  carrierName,
+}: {
   overrideH1a?: string;
   overrideH1b?: string;
   overrideSub?: string;
@@ -57,10 +100,10 @@ export default function HeroSection({ overrideH1a, overrideH1b, overrideSub, ove
   const { openModal } = useModal();
   const formDoc = buildFormDoc(lang === "fr" ? TOKEN_FR : TOKEN_EN);
 
-  const fr = lang === "fr";
-  const h1a = (fr && overrideH1aFr) || overrideH1a || t.heroH1a;
-  const h1b = (fr && overrideH1bFr) || overrideH1b || t.heroH1b;
-  const sub = (fr && overrideSubFr) || overrideSub || t.heroSub;
+  const isFr = lang === "fr";
+  const h1a = (isFr && overrideH1aFr) ? overrideH1aFr : (overrideH1a ?? t.heroH1a);
+  const h1b = (isFr && overrideH1bFr) ? overrideH1bFr : (overrideH1b ?? t.heroH1b);
+  const sub = (isFr && overrideSubFr) ? overrideSubFr : (overrideSub ?? t.heroSub);
 
   return (
     <section className="hero-section">
@@ -71,7 +114,7 @@ export default function HeroSection({ overrideH1a, overrideH1b, overrideSub, ove
             <motion.h1 variants={fadeUp(0.08)} className="hero-h1">
               {h1a}<br />
               <span style={{ color: "var(--green)" }}>{h1b}</span>
-              {!(overrideH1a) && t.heroH1c && <><br /><span className="hero-h1-sub">{t.heroH1c}</span></>}
+              {!overrideH1a && t.heroH1c && <><br /><span className="hero-h1-sub">{t.heroH1c}</span></>}
             </motion.h1>
             <motion.p variants={fadeUp(0.15)} className="hero-sub">
               {sub}{" "}
@@ -105,7 +148,7 @@ export default function HeroSection({ overrideH1a, overrideH1b, overrideSub, ove
         </div>
       </div>
 
-      <style>{`
+      <style suppressHydrationWarning>{`
         .hero-section { background: #f4f6f8; position: relative; }
         .hero-container { padding-top: 60px; padding-bottom: 60px; }
         .hero-grid { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: flex-start; }

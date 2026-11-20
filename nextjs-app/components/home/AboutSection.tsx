@@ -92,7 +92,7 @@ export default function AboutSection() {
         </div>
       </div>
 
-      <style>{`
+      <style suppressHydrationWarning>{`
         /* ── Section ── */
         .about-section {
           background: #fff;

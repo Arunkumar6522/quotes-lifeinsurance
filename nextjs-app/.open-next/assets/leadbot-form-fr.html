@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obtenez un devis gratuit</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%;
+      overflow: hidden; background: #fff;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    body::-webkit-scrollbar { display: none; }
+    /* Hide LeadBot's own form header inside the iframe */
+    .leadforms-header,
+    .leadforms-form-header,
+    [class*="leadforms-header"],
+    [class*="lf-header"],
+    [class*="form-header"] { display: none !important; }
+    #leadforms-embd-form { width: 100%; min-height: 100%; }
+    /* Daylight contrast fixes for progress bar, percentages, and labels */
+    [class*="progress"], [class*="percentage"], [class*="step-count"], [class*="step-indicator"] {
+      color: #0f1623 !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+    }
+    /* Ensure unselected options do not appear solid green */
+    .leadforms-option:not(.selected):not(.active),
+    button.option:not(.selected):not(.active),
+    [class*="option-card"]:not([class*="selected"]):not([class*="active"]),
+    [class*="radio-btn"]:not([class*="active"]):not([class*="checked"]) {
+      background-color: #ffffff !important;
+      color: #1e293b !important;
+      border: 1.5px solid #e2e8f0 !important;
+    }
+    /* Fallback font override — prevents CORS request for AvenirLTStdBlack */
+    @font-face {
+      font-family: 'AvenirLTStdBlack';
+      src: local('Trebuchet MS'), local('Arial Black'), local('Arial');
+      font-weight: 900;
+      font-style: normal;
+    }
+  </style>
+  <script>
+    (function() {
+      const patchLeadbot = () => {
+        document.querySelectorAll('style').forEach(function(el) {
+          if (el.dataset.patched) return;
+          if (el.textContent.includes('useleadbot.com/fonts')) {
+            el.textContent = el.textContent.replace(
+              /url\s*\(\s*['"]?https?:\/\/media\.useleadbot\.com\/fonts\/[^)'"]+['"]?\s*\)/gi,
+              "local('Arial Black')"
+            );
+            el.dataset.patched = '1';
+          }
+        });
+        const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue) {
+            if (/avez-vous (déjà )?une assurance vie/i.test(node.nodeValue)) {
+              node.nodeValue = "Quel montant de couverture recherchez-vous ?";
+            }
+            if (node.nodeValue.includes('coverage for .')) {
+              node.nodeValue = node.nodeValue.replace(/coverage for \./g, 'couverture.');
+            }
+          }
+        }
+      };
+      const observer = new MutationObserver(patchLeadbot);
+      observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      if (document.readyState !== 'loading') patchLeadbot();
+      else document.addEventListener('DOMContentLoaded', patchLeadbot);
+    })();
+  </script>
+</head>
+<body>
+  <div id="leadforms-embd-form"></div>
+  <script type="text/javascript">
+    // Always scroll to top so the heading is visible first
+    window.addEventListener('load', function() {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    });
+    try { history.replaceState(null, '', '/'); } catch(e) {}
+    window.form_token = "GLFT-3XAH9YY98KG1NPVKWXCSSJU5S38";
+
+    window.addEventListener('pagehide', function() {
+      try {
+        window.parent.sessionStorage.setItem('form_submitted', '1');
+      } catch(e) {
+        try { window.parent.postMessage({ type: 'FORM_SUBMITTED' }, '*'); } catch(e2) {}
+      }
+    });
+  </script>
+  <script async type="text/javascript" src="https://api.useleadbot.com/lead-bots/get-pixel-script.js"></script>
+</body>
+</html>
