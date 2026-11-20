@@ -181,7 +181,8 @@ export default function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const serviceMap: Record<string, string> = { "Assurance vie entière": "Whole Life", "Assurance vie temporaire": "Term Life", "Assurance vie universelle": "Universal Life", "Assurance maladies graves": "Critical Illness", "Assurance invalidité": "Disability" };
 
   useEffect(() => {
     // Load from cache instantly
@@ -320,7 +321,7 @@ export default function TestimonialsSection() {
                 <p>{current?.location}</p>
               </div>
               <div className="author-meta">
-                <span className="service-tag">{current?.serviceType}</span>
+                <span className="service-tag">{lang === "fr" ? current?.serviceType : (serviceMap[current?.serviceType ?? ""] ?? current?.serviceType)}</span>
                 <Stars rating={current?.rating || 5} />
               </div>
             </div>

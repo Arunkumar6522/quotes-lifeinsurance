@@ -6,11 +6,15 @@
   <title>Get a Free Quote</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html { height: 100%; width: 100%; overflow: hidden; background: #fff; }
+    body {
       height: 100%; width: 100%;
-      overflow-y: auto; background: #fff;
+      overflow-y: auto; overflow-x: hidden; background: #fff;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      /* iOS Safari: keep the last option clear of the bottom toolbar */
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
     body::-webkit-scrollbar { display: none; }
     /* Hide LeadBot's own form header inside the iframe */

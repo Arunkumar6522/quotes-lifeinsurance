@@ -54,9 +54,9 @@ function getLink(e: any): string {
     ?? "https://quotes-lifeinsurance007.blogspot.com";
 }
 
-function fmtDate(s: string): string {
+function fmtDate(s: string, french = false): string {
   if (!s) return "";
-  return new Date(s).toLocaleDateString("en-CA", {
+  return new Date(s).toLocaleDateString(french ? "fr-CA" : "en-CA", {
     year: "numeric", month: "long", day: "numeric",
   });
 }
@@ -71,13 +71,13 @@ function makeSlug(postId: string): string {
   return m ? m[1] : "";
 }
 
-function entryToPost(e: any): BlogPost {
+function entryToPost(e: any, french = false): BlogPost {
   return {
     slug:     makeSlug(e.id?.$t ?? ""),
     title:    e.title?.$t ?? "Untitled",
     link:     getLink(e),
     thumb:    getThumb(e),
-    date:     fmtDate(e.published?.$t ?? ""),
+    date:     fmtDate(e.published?.$t ?? "", french),
     rawDate:  e.published?.$t ?? "",
     category: e.category?.[0]?.term ?? "Blog",
     excerpt:  stripHtml(e.content?.$t ?? "").slice(0, 220),
@@ -97,7 +97,7 @@ export async function getAllPosts(max = 20, french = false): Promise<BlogPost[]>
     if (!res.ok) return [];
     const data = await res.json();
     return (data.feed?.entry ?? [])
-      .map(entryToPost)
+      .map((e: any) => entryToPost(e, french))
       .filter((p: BlogPost) => p.slug);
   } catch {
     return [];
@@ -116,7 +116,7 @@ export async function getPostBySlug(slug: string, french = false): Promise<BlogP
     const data = await res.json();
     const entries: any[] = data.feed?.entry ?? [];
     const entry = entries.find((e: any) => makeSlug(e.id?.$t ?? "") === slug);
-    return entry ? entryToPost(entry) : null;
+    return entry ? entryToPost(entry, french) : null;
   } catch {
     return null;
   }

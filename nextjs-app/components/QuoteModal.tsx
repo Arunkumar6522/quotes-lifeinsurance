@@ -89,7 +89,7 @@ export default function QuoteModal({ open, onClose }: Props) {
           animation: modal-scale 0.25s ease;
         }
         @media (max-width: 600px) {
-          .quote-modal { top: 0; left: 0; transform: none; width: 100%; height: 100%; border-radius: 0; animation: modal-fade 0.2s ease; }
+          .quote-modal { top: 0; left: 0; transform: none; width: 100%; height: 100%; height: 100dvh; border-radius: 0; animation: modal-fade 0.2s ease; }
         }
       `}</style>
     </>

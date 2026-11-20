@@ -8,7 +8,7 @@ export default function IvariIntroSection() {
   const stats = [
     { value: "1928", label: isFr ? "Dans le marché canadien depuis" : "In the Canadian market since" },
     { value: "A", label: isFr ? "Cote AM Best (Excellent) 2026" : "AM Best rating (Excellent) 2026" },
-    { value: "700K+", label: isFr ? "Assurés au Canada" : "Policyholders across Canada" },
+    { value: "~700,000", label: isFr ? "Assurés au Canada (environ)" : "Policyholders across Canada (approx.)" },
   ];
 
   return (

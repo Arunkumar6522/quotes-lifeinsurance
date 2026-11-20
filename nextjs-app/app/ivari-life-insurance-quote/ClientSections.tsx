@@ -9,7 +9,7 @@ export function IvariIntroSection() {
   const stats = [
     { value: "1928", label: isFr ? "Dans le marché canadien depuis" : "In the Canadian market since" },
     { value: "A", label: isFr ? "Cote AM Best (Excellent) 2026" : "AM Best rating (Excellent) 2026" },
-    { value: "700K+", label: isFr ? "Assurés au Canada" : "Policyholders across Canada" },
+    { value: "~700,000", label: isFr ? "Assurés au Canada (environ)" : "Policyholders across Canada (approx.)" },
   ];
 
   return (
@@ -103,7 +103,7 @@ export function IvariInfoSection() {
   const stats = [
     { value: "1928", label: isFr ? "Dans le marché canadien depuis" : "In the Canadian market since" },
     { value: "A", label: isFr ? "Cote AM Best (Excellent) — juillet 2026" : "AM Best rating (Excellent) — July 2026" },
-    { value: "700K+", label: isFr ? "Assurés au Canada" : "Policyholders across Canada" },
+    { value: "~700,000", label: isFr ? "Assurés au Canada (environ)" : "Policyholders across Canada (approx.)" },
     { value: "$15B", label: isFr ? "Actif total" : "Total assets" },
   ];
 
@@ -114,7 +114,7 @@ export function IvariInfoSection() {
       desc: isFr
         ? "Disponible en 10, 20 et 30 ans avec des primes garanties. La Temporaire 30 inclut des options SelectOptions uniques exercisables entre la 15e et la 20e année."
         : "Available in 10, 20, and 30-year terms with guaranteed level premiums. Term 30 includes unique built-in SelectOptions exercisable between the 15th and 20th anniversary.",
-      highlight: isFr ? "Couverture conjointe jusqu'à 5 assurés" : "Joint coverage for up to 5 insured lives",
+      highlight: "",
     },
     {
       name: isFr ? "Assurance vie universelle" : "Universal Life Insurance",
@@ -128,9 +128,9 @@ export function IvariInfoSection() {
       name: isFr ? "Assurance maladies graves" : "Critical Illness Insurance",
       type: isFr ? "Maladies graves" : "Critical Illness",
       desc: isFr
-        ? "En 4 conditions (cancer, infarctus, AVC, pontage) ou 25 conditions. Peut s'ajouter en avenant sans frais de police supplémentaires. La combinaison peut économiser jusqu'à 15 %."
-        : "4-condition (cancer, heart attack, stroke, bypass) or 25-condition version. Can be added as a rider with no additional policy fee. Bundling can save up to 15%.",
-      highlight: isFr ? "Prestation de détection précoce incluse" : "Early Detection Benefit included",
+        ? "En 4 conditions (cancer, infarctus, AVC, pontage) ou 25 conditions. Peut s'ajouter en avenant sans frais de police supplémentaires. La combinaison peut économiser jusqu'à 15 %*. *Selon une police de 25 maladies avec une prestation moyenne de 80 000 $."
+        : "4-condition (cancer, heart attack, stroke, bypass) or 25-condition version. Can be added as a rider with no additional policy fee. Bundling can save up to 15%*. *Based on a 25-condition policy with an average benefit of $80,000.",
+      highlight: isFr ? "Prestation de détection précoce (version 25 maladies seulement)" : "Early Detection Benefit (25-condition plan only)",
     },
     {
       name: isFr ? "Assurance sans examen médical" : "No-Medical Life Insurance",

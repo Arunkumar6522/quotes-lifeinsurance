@@ -119,7 +119,7 @@ export default function Header() {
           {/* Logo - switches based on theme and language */}
           <Link href="/" className="logo-wrap">
             <Image 
-              src={lang === "fr" ? "/french logo.png" : "/logo.png"}
+              src="/logo.png"
               alt="Quotes Life Insurance" 
               width={200} 
               height={60} 

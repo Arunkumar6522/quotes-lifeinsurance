@@ -162,8 +162,8 @@ export default function CtaSection() {
 
         /* Trust */
         .cta-trust {
-          font-size: 11.5px;
-          color: rgba(255,255,255,0.5);
+          font-size: 12.5px;
+          color: rgba(255,255,255,0.95);
           letter-spacing: 0.3px;
         }
 

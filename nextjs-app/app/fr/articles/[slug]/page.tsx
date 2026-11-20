@@ -24,7 +24,7 @@ export async function generateMetadata(
   const post = await getPostBySlug(slug, true);
   if (!post) return { title: "Article introuvable" };
   return {
-    title: `${post.title} | Citations Assurance Vie`,
+    title: `${post.title} | Quotes Life Insurance`,
     description: post.excerpt,
     alternates: { canonical: `https://quotes-lifeinsurance.com/fr/articles/${slug}` },
   };

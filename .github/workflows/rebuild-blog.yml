@@ -1,0 +1,14 @@
+# The site is a static export, so Blogger posts are baked in at build time.
+# This triggers a Cloudflare Pages rebuild every hour so new posts appear.
+# Setup: Cloudflare Pages > Settings > Builds > Deploy hooks > create hook,
+# then add its URL as repo secret CF_PAGES_DEPLOY_HOOK.
+name: Rebuild for new blog posts
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST "${{ secrets.CF_PAGES_DEPLOY_HOOK }}"
