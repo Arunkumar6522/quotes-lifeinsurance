@@ -15,7 +15,7 @@ export const translations = {
     navTagline: "PROTECT TODAY. BRIGHTER TOMORROW",
     // Services dropdown
     termLife: "Term Life Insurance", wholeLife: "Whole Life Insurance",
-    universalLife: "Universal Life Insurance", criticalIllness: "Critical Illness Coverage",
+    universalLife: "Universal Life Insurance", permanentLife: "Permanent Life Insurance", criticalIllness: "Critical Illness Coverage",
     disability: "Disability Insurance",
     // Insurance strip (below hero)
     stripH2a: "Find the Right", stripH2b: "Coverage for You",
@@ -218,7 +218,7 @@ export const translations = {
     joinTeam: "Rejoindre notre équipe",
     navTagline: "PROTÉGER AUJOURD'HUI. DEMAIN PLUS LUMINEUX",
     termLife: "Assurance vie temporaire", wholeLife: "Assurance vie entière",
-    universalLife: "Assurance vie universelle", criticalIllness: "Couverture maladies graves",
+    universalLife: "Assurance vie universelle", permanentLife: "Assurance vie permanente", criticalIllness: "Couverture maladies graves",
     disability: "Assurance invalidité",
     stripH2a: "Trouvez la bonne", stripH2b: "couverture pour vous",
     stripSub: "De la protection de vos proches à la sécurisation de vos actifs, nous vous aidons à trouver la bonne couverture au bon prix, sans obligation et sans frais de comparaison.",

@@ -16,6 +16,8 @@ export default function Footer() {
   const serviceLinks = [
     { label: t.termLife,       href: "/services/term-life" },
     { label: t.wholeLife,      href: "/services/whole-life" },
+    { label: t.universalLife,  href: "/services/universal-life" },
+    { label: t.permanentLife,  href: "/services/permanent-life" },
     { label: t.disability,     href: "/services/disability" },
   ];
 

@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/services/term-life`,            lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/services/whole-life`,           lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/services/universal-life`,       lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/services/permanent-life`,      lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/services/critical-illness`,     lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/services/disability`,           lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/quote-calculator`,              lastModified: now, changeFrequency: "monthly", priority: 0.7 },

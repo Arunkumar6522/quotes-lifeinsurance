@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useModal } from "@/lib/modal";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
+import HeroSection from "@/components/home/HeroSection";
 
 export interface ServicePageProps {
   title: string;
@@ -25,6 +26,15 @@ export interface ServicePageProps {
   videoId?: string; // optional YouTube video in main content (after description)
   sidebarVideoId?: string; // optional YouTube video in sidebar (Whole Life)
   heroVideoId?: string; // optional YouTube video in hero section right side (Universal Life)
+  leadForm?: boolean; // use the shared lead-form hero (same as the carrier landing pages)
+  h1?: string; // keyword-rich H1, first line (falls back to title)
+  h1Fr?: string;
+  h1b?: string; // H1 second (green) line
+  h1bFr?: string;
+  heroSub?: string; // hero paragraph; the "100% free" tail is appended by HeroSection
+  heroSubFr?: string;
+  sections?: { heading: string; paragraphs: string[] }[]; // extra keyword-rich content
+  sectionsFr?: { heading: string; paragraphs: string[] }[];
 }
 
 /* ── Per-service SVG icons ─────────────────────────────── */
@@ -39,6 +49,12 @@ const ServiceIcons: Record<string, React.ReactElement> = {
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
       <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+  ),
+  "Permanent Life Insurance": (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18.4 5.6a8 8 0 100 12.8"/>
+      <path d="M8 12a4 4 0 118 0 4 4 0 01-8 0z" transform="translate(2 0)"/>
     </svg>
   ),
   "Universal Life Insurance": (
@@ -66,6 +82,7 @@ const ServiceCovers: Record<string, { image: string; position: string; gradient?
   "Term Life Insurance":       { image: "/cover-term-life.jpg",        position: "center center" },
   "Whole Life Insurance":      { image: "/cover-whole-life.jpg",       position: "center 40%" },
   "Universal Life Insurance":  { image: "/cover-universal-life.jpg",   position: "center center" },
+  "Permanent Life Insurance":  { image: "/cover-whole-life.jpg",       position: "center 60%" },
   "Critical Illness Coverage": { image: "/cover-critical-illness.jpg", position: "center 40%" },
   "Disability Insurance":      { image: "/cover-disability.jpg",       position: "center 35%" },
 };
@@ -74,6 +91,7 @@ const otherServices = [
   { label: "Term Life Insurance",       href: "/services/term-life" },
   { label: "Whole Life Insurance",      href: "/services/whole-life" },
   { label: "Universal Life Insurance",  href: "/services/universal-life" },
+  { label: "Permanent Life Insurance",  href: "/services/permanent-life" },
   { label: "Critical Illness Coverage", href: "/services/critical-illness" },
   { label: "Disability Insurance",      href: "/services/disability" },
 ];
@@ -112,6 +130,7 @@ const frServiceNames: Record<string, string> = {
   "Term Life Insurance": "Assurance vie temporaire",
   "Whole Life Insurance": "Assurance vie entière",
   "Universal Life Insurance": "Assurance vie universelle",
+  "Permanent Life Insurance": "Assurance vie permanente",
   "Critical Illness Coverage": "Couverture maladies graves",
   "Disability Insurance": "Assurance invalidité",
 };
@@ -128,8 +147,9 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
   const displayHighlights = lang === "fr" && data.highlightsFr ? data.highlightsFr : data.highlights;
   const displayBestFor = lang === "fr" && data.bestForFr ? data.bestForFr : data.bestFor;
   const displayFaqs = lang === "fr" && data.faqsFr ? data.faqsFr : data.faqs;
+  const displaySections = lang === "fr" && data.sectionsFr ? data.sectionsFr : data.sections;
 
-  const isLifeInsurance = ["Term Life Insurance","Whole Life Insurance","Universal Life Insurance"].includes(data.title);
+  const isLifeInsurance = ["Term Life Insurance","Whole Life Insurance","Universal Life Insurance","Permanent Life Insurance"].includes(data.title);
   const handleQuoteClick = () => { if (isLifeInsurance) { openModal(); } else { router.push("/contact"); } };
 
   return (
@@ -137,6 +157,17 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
       <Header />
       <main>
 
+        {data.leadForm ? (
+          <HeroSection
+            overrideH1a={data.h1 ?? data.title}
+            overrideH1b={data.h1b ?? "Compare & Get Your Free Quote"}
+            overrideSub={data.heroSub ?? data.tagline}
+            overrideH1aFr={data.h1Fr ?? data.titleFr}
+            overrideH1bFr={data.h1bFr ?? "Comparez et obtenez votre soumission gratuite"}
+            overrideSubFr={data.heroSubFr ?? data.taglineFr}
+          />
+        ) : (
+        <>
         {/* ── Cover Image Hero ─────────────────────── */}
         <section className="sp-cover" style={{
           background: cover.image
@@ -159,7 +190,7 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
               </nav>
             </div>
 
-            {/* Hero content — two column if heroVideoId */}
+            {/* Hero content — lead form (right) / two column if heroVideoId */}
             <div className={data.heroVideoId ? "sp-hero-two-col" : ""}>
               <div className="sp-hero-body">
                 <h1 className="sp-hero-h1">{displayTitle}</h1>
@@ -186,6 +217,8 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
             </div>
           </div>
         </section>
+        </>
+        )}
 
         {/* ── Main ─────────────────────────────────── */}
         <section className="sp-main">
@@ -197,6 +230,14 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
 
                 {/* Overview */}
                 <p className="sp-overview">{displayDescription}</p>
+
+                {/* Extra keyword-rich content */}
+                {displaySections && displaySections.map((sec) => (
+                  <div key={sec.heading} className="sp-article">
+                    <h2 className="sp-section-h2">{sec.heading}</h2>
+                    {sec.paragraphs.map((para, i) => <p key={i} className="sp-article-p">{para}</p>)}
+                  </div>
+                ))}
 
                 {/* Video below description — Term Life */}
                 {data.videoId && (
@@ -453,6 +494,11 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
           box-shadow: 0 4px 24px rgba(0,167,89,0.4);
         }
         .sp-hero-cta:hover { background: #B8880F; transform: translateY(-2px); }
+
+        /* Article sections */
+        .sp-article { margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+        .sp-article-p { font-size: 15px; color: var(--body); line-height: 1.85; margin-bottom: 14px; }
+        .sp-article-p:last-child { margin-bottom: 0; }
 
         /* ── Main layout ── */
         .sp-main { background: #fff; padding: 72px 0 80px; }

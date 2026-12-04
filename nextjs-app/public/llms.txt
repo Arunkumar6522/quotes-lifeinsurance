@@ -19,6 +19,7 @@ We serve clients across all of Canada — Montreal, Quebec City, Toronto, Vancou
 - [Term Life Insurance](https://quotes-lifeinsurance.com/services/term-life) — Affordable coverage for a set term (10, 20, or 30 years). Best for families with mortgages.
 - [Whole Life Insurance](https://quotes-lifeinsurance.com/services/whole-life) — Permanent lifetime coverage with guaranteed cash value growth.
 - [Universal Life Insurance](https://quotes-lifeinsurance.com/services/universal-life) — Flexible permanent coverage with tax-sheltered investment component.
+- [Permanent Life Insurance](https://quotes-lifeinsurance.com/services/permanent-life) — Lifetime coverage (whole life and universal life) with cash value; compare quotes from 20+ carriers.
 - [Critical Illness Insurance](https://quotes-lifeinsurance.com/services/critical-illness) — Tax-free lump sum payment on diagnosis of cancer, heart attack, stroke, or 25+ covered conditions.
 - [Disability Insurance](https://quotes-lifeinsurance.com/services/disability) — Replaces 60–70% of income if illness or injury prevents you from working.
 
@@ -63,6 +64,7 @@ Term life covers you for a fixed period (10–30 years) at the lowest cost. Whol
 - [Term Life Insurance](https://quotes-lifeinsurance.com/services/term-life)
 - [Whole Life Insurance](https://quotes-lifeinsurance.com/services/whole-life)
 - [Universal Life Insurance](https://quotes-lifeinsurance.com/services/universal-life)
+- [Permanent Life Insurance](https://quotes-lifeinsurance.com/services/permanent-life)
 - [Critical Illness Insurance](https://quotes-lifeinsurance.com/services/critical-illness)
 - [Disability Insurance](https://quotes-lifeinsurance.com/services/disability)
 
