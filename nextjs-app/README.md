@@ -20,6 +20,28 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Permanent life service pages (lead-form landing pages)
+
+The whole life, universal life and permanent life pages open with the shared lead-form hero
+(the same one used on the Manulife and Foresters pages): form on the right on desktop, directly
+under the H1 on mobile.
+
+| Route | File |
+|---|---|
+| `/services/whole-life` | `app/services/whole-life/page.tsx` |
+| `/services/universal-life` | `app/services/universal-life/page.tsx` |
+| `/services/permanent-life` | `app/services/permanent-life/page.tsx` |
+
+How it fits together:
+
+- `components/ServicePageLayout.tsx` renders `HeroSection` when `data.leadForm` is `true`
+  (set `h1`, `h1b`, `heroSub` and their `...Fr` versions). Other service pages keep the cover hero.
+- `components/LeadFormEmbed.tsx` is the shared Leadbot form (EN/FR tokens), used by `HeroSection`.
+- `lib/seo.ts` (`serviceMetadata`) builds title, description, keywords, canonical, Open Graph and Twitter tags.
+- `components/ServiceJsonLd.tsx` outputs Service, FAQPage and BreadcrumbList JSON-LD in the static HTML.
+- Per page, edit `sections` and `faqs` (and the `Fr` versions) for on-page content; FAQ answers feed the FAQPage schema.
+- A new service route also needs entries in `app/sitemap.ts`, `components/Header.tsx`, `components/Footer.tsx` and `public/llms.txt`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
