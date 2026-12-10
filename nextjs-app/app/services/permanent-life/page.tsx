@@ -1,29 +1,55 @@
 import ServicePageLayout from "@/components/ServicePageLayout";
 import ServiceJsonLd from "@/components/ServiceJsonLd";
+
+import PartnersSection from "@/components/home/PartnersSection";
+import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import BlogSection from "@/components/home/BlogSection";
+import CtaSection from "@/components/home/CtaSection";
+import ServiceTrustSection from "@/components/ServiceTrustSection";
 import type { Metadata } from "next";
 import { serviceMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = serviceMetadata({
   slug: "permanent-life",
-  title: "Permanent Life Insurance Quotes Canada | Compare 20+ Carriers",
+  title: "Permanent Life Insurance Canada | Whole Life vs Universal Life Guide",
   description:
-    "Compare permanent life insurance quotes in Canada: whole life & universal life with lifetime coverage and cash value. Free advice from AMF-licensed brokers in Montreal.",
+    "Compare permanent life insurance options in Canada: whole life vs universal life, guaranteed cash value, lifetime coverage explained. Independent AMF-licensed brokers compare Manulife, Desjardins, Foresters and 20+ carriers. Free quotes in Montreal and all of Canada.",
   keywords: [
-    "permanent life insurance Canada", "permanent life insurance quotes", "permanent life insurance quote Canada", "lifetime life insurance Canada",
-    "permanent life insurance Quebec", "permanent life insurance Montreal", "permanent life insurance broker", "permanent vs term life insurance",
-    "whole life vs universal life", "life insurance that never expires", "life insurance with cash value Canada", "permanent insurance cost",
-    "permanent life insurance for seniors", "permanent life insurance estate planning", "guaranteed lifetime coverage Canada",
-    "assurance vie permanente", "assurance vie permanente Québec", "assurance vie permanente Montréal", "soumission assurance vie permanente",
-    "assurance vie à vie", "assurance vie avec valeur de rachat", "courtier assurance vie permanente", "assurance vie permanente vs temporaire",
+    // Primary
+    "permanent life insurance Canada", "permanent life insurance quotes Canada",
+    "best permanent life insurance Canada", "permanent life insurance Canada 2026",
+    // Comparison — this page is a guide (high AI citation potential)
+    "whole life vs universal life insurance Canada", "permanent vs term life insurance Canada",
+    "types of permanent life insurance Canada", "permanent life insurance explained Canada",
+    "is permanent life insurance worth it Canada", "permanent life insurance pros and cons Canada",
+    // AI-query style questions
+    "what is permanent life insurance Canada", "how does permanent life insurance work Canada",
+    "best permanent life insurance companies Canada", "permanent life insurance for estate planning Canada",
+    // Features
+    "lifetime life insurance coverage Canada", "life insurance that never expires Canada",
+    "life insurance with cash value Canada", "guaranteed permanent life insurance Canada",
+    "permanent life insurance for seniors Canada", "permanent life insurance tax benefits Canada",
+    // Local
+    "permanent life insurance Montreal", "permanent life insurance Quebec",
+    "permanent life insurance broker Montreal", "permanent life insurance broker Quebec",
+    "assurance vie permanente AMF Québec",
+    // French
+    "assurance vie permanente Canada", "assurance vie permanente Québec",
+    "assurance vie permanente Montréal", "soumission assurance vie permanente",
+    "meilleure assurance vie permanente Canada", "assurance vie permanente vs temporaire",
+    "assurance vie entière vs universelle", "vie entière ou vie universelle Canada",
+    "courtier assurance vie permanente Montréal", "types assurance vie permanente Canada",
   ],
-  ogTitle: "Permanent Life Insurance Quotes in Canada | Free Comparison",
-  ogAlt: "Permanent life insurance quotes in Canada — DCW Financial Inc.",
+  ogTitle: "Permanent Life Insurance Canada | Whole Life vs Universal Life — DCW Financial",
+  ogAlt: "Permanent life insurance quotes Canada — DCW Financial Inc. Montreal",
 });
 
 const data = {
   title: "Permanent Life Insurance",
   titleFr: "Assurance vie permanente",
   leadForm: true,
+  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
   h1: "Permanent Life Insurance",
   h1Fr: "Assurance vie permanente",
   h1b: "Get Your Free Quote",
@@ -118,7 +144,14 @@ export default function PermanentLifePage() {
   return (
     <>
       <ServiceJsonLd slug="permanent-life" name="Permanent Life Insurance" description={metadata.description as string} faqs={data.faqs} />
-      <ServicePageLayout data={data} />
+      <ServicePageLayout data={data}>
+        <GoogleReviewsSection />
+        <ServiceTrustSection />
+        <TestimonialsSection />
+        <PartnersSection />
+        <BlogSection />
+        <CtaSection />
+      </ServicePageLayout>
     </>
   );
 }

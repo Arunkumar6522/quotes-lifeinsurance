@@ -3,27 +3,54 @@ import type { Metadata } from "next";
 import { serviceMetadata } from "@/lib/seo";
 import ServiceJsonLd from "@/components/ServiceJsonLd";
 
+import PartnersSection from "@/components/home/PartnersSection";
+import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import BlogSection from "@/components/home/BlogSection";
+import CtaSection from "@/components/home/CtaSection";
+import ServiceTrustSection from "@/components/ServiceTrustSection";
+
 export const metadata: Metadata = serviceMetadata({
   slug: "universal-life",
-  title: "Universal Life Insurance Quotes Canada | Compare 20+ Carriers",
+  title: "Universal Life Insurance Canada | Tax-Sheltered Investment — Free Quotes",
   description:
-    "Compare universal life insurance quotes in Canada. Flexible premiums, tax-sheltered investing & permanent coverage from 20+ insurers. Free advice from AMF-licensed brokers.",
+    "Compare universal life insurance quotes in Canada. Permanent coverage with tax-sheltered investments, flexible premiums and investment account options. Manulife UL, iA Financial and 20+ carriers compared by independent AMF-licensed brokers in Montreal. Free, no obligation.",
   keywords: [
-    "universal life insurance Canada", "universal life insurance quotes", "universal life insurance quote Canada", "permanent life insurance Canada",
-    "universal life insurance Quebec", "universal life insurance Montreal", "universal life insurance broker", "tax-sheltered life insurance",
-    "universal life vs whole life", "universal life insurance investment options", "flexible premium life insurance", "corporate-owned life insurance Canada",
-    "universal life insurance cost", "universal life insurance for estate planning", "insurance and investment Canada",
-    "assurance vie universelle", "assurance vie universelle Québec", "assurance vie universelle Montréal", "soumission assurance vie universelle",
-    "assurance vie permanente", "courtier assurance vie universelle", "assurance vie universelle vs vie entière",
+    // Primary
+    "universal life insurance Canada", "universal life insurance quotes Canada",
+    "universal life insurance quote Canada 2026", "best universal life insurance Canada",
+    // Product features (AI tools parse these)
+    "tax-sheltered life insurance Canada", "universal life insurance investment Canada",
+    "flexible premium life insurance Canada", "universal life insurance cash value Canada",
+    "Manulife universal life insurance", "Manulife UL Canada", "universal life insurance investment options Canada",
+    // Comparison queries people ask AI
+    "universal life vs whole life insurance Canada", "universal life vs term life Canada",
+    "is universal life insurance worth it Canada", "universal life insurance pros and cons Canada",
+    "how does universal life insurance work Canada", "what is universal life insurance Canada",
+    "universal life insurance explained Canada",
+    // Business/wealth planning
+    "corporate-owned life insurance Canada", "COLI universal life insurance Canada",
+    "universal life insurance for business owners Canada", "universal life insurance estate planning Canada",
+    "universal life insurance tax benefits Canada", "universal life insurance for high income earners Canada",
+    // Local
+    "universal life insurance Montreal", "universal life insurance Quebec",
+    "universal life insurance broker Montreal", "universal life insurance broker Quebec",
+    // French
+    "assurance vie universelle Canada", "assurance vie universelle Québec",
+    "assurance vie universelle Montréal", "soumission assurance vie universelle",
+    "meilleure assurance vie universelle Canada", "assurance vie universelle vs entière",
+    "assurance vie universelle investissement", "assurance vie universelle avantages fiscaux",
+    "courtier assurance vie universelle Montréal", "assurance vie universelle Manuvie",
   ],
-  ogTitle: "Universal Life Insurance Quotes in Canada | Free Comparison",
-  ogAlt: "Universal life insurance quotes in Canada — DCW Financial Inc.",
+  ogTitle: "Universal Life Insurance Quotes Canada | Free Comparison — DCW Financial",
+  ogAlt: "Universal life insurance quotes Canada — DCW Financial Inc. Montreal",
 });
 
 const data = {
   title: "Universal Life Insurance",
   titleFr: "Assurance vie universelle",
   leadForm: true,
+  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
   h1: "Universal Life Insurance",
   h1Fr: "Assurance vie universelle",
   h1b: "Get Your Free Quote",
@@ -32,7 +59,6 @@ const data = {
   heroSubFr: "Une couverture permanente avec primes flexibles et croissance à l'abri de l'impôt. Nous comparons les soumissions vie universelle de plus de 20 assureurs canadiens. Nos conseils sont toujours",
   tagline: "Permanent protection with flexible premiums and tax-sheltered growth.",
   taglineFr: "Protection permanente avec primes flexibles et croissance à l'abri de l'impôt.",
-  videoId: "1zdZoK6fj_4",
   icon: "📈",
   color: "var(--green)",
   description: "Universal life insurance combines permanent death benefit protection with a tax-advantaged investment account. It offers more flexibility than whole life: you can adjust your premiums and death benefit as your circumstances change.",
@@ -121,7 +147,14 @@ export default function UniversalLifePage() {
   return (
     <>
       <ServiceJsonLd slug="universal-life" name="Universal Life Insurance" description={metadata.description as string} faqs={data.faqs} />
-      <ServicePageLayout data={data} />
+      <ServicePageLayout data={data}>
+        <GoogleReviewsSection />
+        <ServiceTrustSection />
+        <TestimonialsSection />
+        <PartnersSection />
+        <BlogSection />
+        <CtaSection />
+      </ServicePageLayout>
     </>
   );
 }

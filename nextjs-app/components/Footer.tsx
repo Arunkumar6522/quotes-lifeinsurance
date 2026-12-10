@@ -88,7 +88,7 @@ export default function Footer() {
           <h4 className="footer-col-h">{t.footerServices}</h4>
           <ul className="footer-list">
             {serviceLinks.map((s) => (
-              <li key={s.label}>
+              <li key={s.href}>
                 <Link href={s.href} className="footer-link">
                   <span className="footer-arrow">›</span>{s.label}
                 </Link>

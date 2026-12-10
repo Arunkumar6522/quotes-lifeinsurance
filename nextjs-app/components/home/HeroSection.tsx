@@ -23,6 +23,8 @@ export default function HeroSection({
   overrideSubFr,
   carrierLogo,
   carrierName,
+  formToken,
+  formLabel,
 }: {
   overrideH1a?: string;
   overrideH1b?: string;
@@ -32,6 +34,8 @@ export default function HeroSection({
   overrideSubFr?: string;
   carrierLogo?: string;
   carrierName?: string;
+  formToken?: string;
+  formLabel?: string;
 } = {}) {
   const { t, lang } = useLang();
   const { openModal } = useModal();
@@ -48,9 +52,9 @@ export default function HeroSection({
 
           <motion.div initial="hidden" animate="show" className="hero-copy">
             <motion.h1 variants={fadeUp(0.08)} className="hero-h1">
-              {h1a}<br />
-              <span style={{ color: "var(--green)" }}>{h1b}</span>
-              {!overrideH1a && t.heroH1c && <><br /><span className="hero-h1-sub">{t.heroH1c}</span></>}
+              <span className="hero-h1-line">{h1a}</span>{" "}
+              <span style={{ color: "var(--green)" }} className="hero-h1-line">{h1b}</span>
+              {!overrideH1a && t.heroH1c && <span className="hero-h1-line hero-h1-sub">{t.heroH1c}</span>}
             </motion.h1>
             <motion.p variants={fadeUp(0.15)} className="hero-sub">
               {sub}{" "}
@@ -69,8 +73,11 @@ export default function HeroSection({
 
           {/* srcDoc embeds HTML directly — no HTTP request, no 404, no wrong page loading */}
           <motion.div initial="hidden" animate="show" variants={fadeLeft(0.18)} className="hero-form-col">
+            {formLabel && (
+              <div className="hero-form-label"><span>{formLabel}</span></div>
+            )}
             <div style={{ overflow: "hidden", borderRadius: "16px", lineHeight: 0 }}>
-              <LeadFormEmbed />
+              <LeadFormEmbed token={formToken} />
             </div>
           </motion.div>
 
@@ -83,6 +90,7 @@ export default function HeroSection({
         .hero-grid { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: flex-start; }
         .hero-copy { display: flex; flex-direction: column; }
         .hero-h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; color: var(--dark); margin-bottom: 20px; font-family: var(--font-sora), sans-serif; }
+        .hero-h1-line { display: block; }
         .hero-h1-sub { font-size: 0.68em; font-weight: 700; color: #6b7280; letter-spacing: -0.01em; }
         .hero-sub { font-size: 16px; color: #4b5563; line-height: 1.8; margin-bottom: 32px; max-width: 460px; }
         .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }

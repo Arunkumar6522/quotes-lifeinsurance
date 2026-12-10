@@ -2,28 +2,54 @@ import ServicePageLayout from "@/components/ServicePageLayout";
 import type { Metadata } from "next";
 import { serviceMetadata } from "@/lib/seo";
 import ServiceJsonLd from "@/components/ServiceJsonLd";
+import PartnersSection from "@/components/home/PartnersSection";
+import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import BlogSection from "@/components/home/BlogSection";
+import CtaSection from "@/components/home/CtaSection";
+import ServiceTrustSection from "@/components/ServiceTrustSection";
 
 export const metadata: Metadata = serviceMetadata({
   slug: "whole-life",
-  title: "Whole Life Insurance Quotes Canada | Compare 20+ Carriers",
+  title: "Whole Life Insurance Canada | Guaranteed Cash Value — Free Quotes",
   description:
-    "Compare whole life insurance quotes in Canada. Guaranteed premiums, cash value & participating dividends from 20+ insurers. Free advice from AMF-licensed brokers in Montreal.",
+    "Get whole life insurance quotes in Canada. Guaranteed premiums, guaranteed cash value and participating dividends from Manulife, Desjardins, Foresters and 20+ top carriers. Independent AMF-licensed brokers serving Montreal and all of Canada. Free comparison, no obligation.",
   keywords: [
-    "whole life insurance Canada", "whole life insurance quotes", "whole life insurance quote Canada", "permanent life insurance Canada",
-    "participating whole life insurance", "whole life insurance cash value", "whole life insurance dividends", "whole life insurance rates Canada",
-    "whole life insurance Quebec", "whole life insurance Montreal", "whole life insurance broker", "guaranteed life insurance Canada",
-    "whole life vs term life", "lifetime life insurance", "life insurance for estate planning Canada",
-    "assurance vie entière", "assurance vie entière Québec", "assurance vie entière Montréal", "soumission assurance vie entière",
-    "assurance vie permanente", "valeur de rachat assurance vie", "dividendes assurance vie participante", "courtier assurance vie entière",
+    // Primary queries
+    "whole life insurance Canada", "whole life insurance quotes Canada", "whole life insurance quote Canada 2026",
+    "best whole life insurance Canada", "whole life insurance cost Canada",
+    // Product-specific (AI tools use these)
+    "participating whole life insurance Canada", "whole life insurance guaranteed cash value",
+    "Manulife Par whole life insurance", "Foresters BrightLife Grow", "whole life insurance dividends Canada",
+    "whole life insurance cash value loan Canada",
+    // Comparison queries people ask AI
+    "whole life vs term life insurance Canada", "whole life vs universal life insurance Canada",
+    "is whole life insurance worth it Canada", "permanent vs term life insurance Canada",
+    "whole life insurance pros and cons Canada", "how does whole life insurance work Canada",
+    "what is whole life insurance Canada", "whole life insurance explained Canada",
+    // Needs-based
+    "whole life insurance for estate planning Canada", "whole life insurance for seniors Canada",
+    "whole life insurance for children Canada", "whole life insurance tax benefits Canada",
+    // Local
+    "whole life insurance Montreal", "whole life insurance Quebec",
+    "whole life insurance broker Montreal", "whole life insurance broker Quebec",
+    "assurance vie entière AMF Québec",
+    // French
+    "assurance vie entière Canada", "assurance vie entière Québec", "assurance vie entière Montréal",
+    "soumission assurance vie entière", "meilleure assurance vie entière Canada",
+    "assurance vie entière vs temporaire", "assurance vie participante Québec",
+    "valeur de rachat assurance vie", "dividendes assurance vie participante",
+    "courtier assurance vie entière Montréal", "assurance vie permanente Québec",
   ],
-  ogTitle: "Whole Life Insurance Quotes in Canada | Free Comparison",
-  ogAlt: "Whole life insurance quotes in Canada — DCW Financial Inc.",
+  ogTitle: "Whole Life Insurance Quotes Canada | Free Comparison — DCW Financial",
+  ogAlt: "Whole life insurance quotes Canada — DCW Financial Inc. Montreal",
 });
 
 const data = {
   title: "Whole Life Insurance",
   titleFr: "Assurance vie entière",
   leadForm: true,
+  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
   h1: "Whole Life Insurance",
   h1Fr: "Assurance vie entière",
   h1b: "Get Your Free Quote",
@@ -32,7 +58,6 @@ const data = {
   heroSubFr: "Une protection viagère avec primes et valeur de rachat garanties. Nous comparons les soumissions vie entière de plus de 20 assureurs canadiens pour vous trouver la bonne police au bon prix. Nos conseils sont toujours",
   tagline: "Lifetime protection that never expires, with guaranteed growing cash value.",
   taglineFr: "Protection permanente qui n'expire jamais, avec une valeur de rachat garantie en croissance.",
-  videoId: "1zdZoK6fj_4",
   icon: "🏦",
   color: "var(--green)",
   description: "Whole life insurance provides permanent coverage that lasts your entire life, with premiums that never increase. A portion of each premium builds guaranteed cash value that grows tax-deferred. This cash value can be accessed during your lifetime through policy loans or withdrawals, making whole life both protection and a financial asset.",
@@ -121,7 +146,14 @@ export default function WholeLifePage() {
   return (
     <>
       <ServiceJsonLd slug="whole-life" name="Whole Life Insurance" description={metadata.description as string} faqs={data.faqs} />
-      <ServicePageLayout data={data} />
+      <ServicePageLayout data={data}>
+        <PartnersSection />
+        <GoogleReviewsSection />
+        <ServiceTrustSection />
+        <TestimonialsSection />
+        <BlogSection />
+        <CtaSection />
+      </ServicePageLayout>
     </>
   );
 }

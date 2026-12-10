@@ -7,6 +7,7 @@ import { useModal } from "@/lib/modal";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import HeroSection from "@/components/home/HeroSection";
+import ServiceTrustSection from "@/components/ServiceTrustSection";
 
 export interface ServicePageProps {
   title: string;
@@ -27,6 +28,7 @@ export interface ServicePageProps {
   sidebarVideoId?: string; // optional YouTube video in sidebar (Whole Life)
   heroVideoId?: string; // optional YouTube video in hero section right side (Universal Life)
   leadForm?: boolean; // use the shared lead-form hero (same as the carrier landing pages)
+  formToken?: string; // override form token for this service page
   h1?: string; // keyword-rich H1, first line (falls back to title)
   h1Fr?: string;
   h1b?: string; // H1 second (green) line
@@ -135,7 +137,7 @@ const frServiceNames: Record<string, string> = {
   "Disability Insurance": "Assurance invalidité",
 };
 
-export default function ServicePageLayout({ data }: { data: ServicePageProps }) {
+export default function ServicePageLayout({ data, children }: { data: ServicePageProps; children?: React.ReactNode }) {
   const { openModal } = useModal();
   const router = useRouter();
   const { t, lang } = useLang();
@@ -158,14 +160,17 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
       <main>
 
         {data.leadForm ? (
-          <HeroSection
-            overrideH1a={data.h1 ?? data.title}
-            overrideH1b={data.h1b ?? "Compare & Get Your Free Quote"}
-            overrideSub={data.heroSub ?? data.tagline}
-            overrideH1aFr={data.h1Fr ?? data.titleFr}
-            overrideH1bFr={data.h1bFr ?? "Comparez et obtenez votre soumission gratuite"}
-            overrideSubFr={data.heroSubFr ?? data.taglineFr}
-          />
+          <>
+            <HeroSection
+              overrideH1a={data.h1 ?? data.title}
+              overrideH1b={data.h1b ?? "Compare & Get Your Free Quote"}
+              overrideSub={data.heroSub ?? data.tagline}
+              overrideH1aFr={data.h1Fr ?? data.titleFr}
+              overrideH1bFr={data.h1bFr ?? "Comparez et obtenez votre soumission gratuite"}
+              overrideSubFr={data.heroSubFr ?? data.taglineFr}
+              formToken={data.formToken}
+            />
+          </>
         ) : (
         <>
         {/* ── Cover Image Hero ─────────────────────── */}
@@ -282,6 +287,9 @@ export default function ServicePageLayout({ data }: { data: ServicePageProps }) 
                     ))}
                   </div>
                 </div>
+
+                {/* Credibility sections (reviews, testimonials) go here — before FAQs */}
+                {children}
 
                 {/* FAQs */}
                 <div className="sp-faqs">

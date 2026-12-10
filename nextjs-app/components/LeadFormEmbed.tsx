@@ -64,19 +64,25 @@ function buildFormDoc(token: string) {
 
 export const TOKEN_EN = "GLFT-SLXXIK16MWTFAIC7BTF8VQAQO5O";
 export const TOKEN_FR = "GLFT-3XAH9YY98KG1NPVKWXCSSJU5S38";
+// Permanent / Whole / Universal life pages use a dedicated form
+export const TOKEN_PERMANENT = "GLFT-3PFYIDR436CM9R1G1C67DM35GDD";
 
 /** Lead-capture form (Leadbot) embedded via srcDoc. Language-aware. */
 export default function LeadFormEmbed({
   className = "qs-iframe",
   title = "Get a Free Life Insurance Quote",
   loading = "eager",
+  token,
 }: {
   className?: string;
   title?: string;
   loading?: "eager" | "lazy";
+  /** Override the default language-based token with a specific one */
+  token?: string;
 }) {
   const { lang } = useLang();
-  const formDoc = buildFormDoc(lang === "fr" ? TOKEN_FR : TOKEN_EN);
+  const resolvedToken = token ?? (lang === "fr" ? TOKEN_FR : TOKEN_EN);
+  const formDoc = buildFormDoc(resolvedToken);
   return (
     <iframe
       srcDoc={formDoc}
