@@ -8,19 +8,22 @@ import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import BlogSection from "@/components/home/BlogSection";
 import CtaSection from "@/components/home/CtaSection";
+import CarrierJsonLd from "@/components/CarrierJsonLd";
+import FaqAccordion from "@/components/FaqAccordion";
+import { carrierFaqs } from "@/lib/carrierFaqs";
 import { ForestersAdvisorsSection, ForestersInfoSection } from "./ClientSections";
 import ForestersIntro from "./ForestersIntroSection";
 
 export const metadata: Metadata = {
-  title: "Foresters Life Insurance Canada | Compare & Get a Free Quote | DCW Financial",
+  title: "Foresters Life Insurance Quotes Canada | Compare & Save",
   description:
-    "Looking for Foresters life insurance? DCW Financial Inc. compares Foresters alongside 20+ top Canadian carriers to find you the best rate. Every Foresters policy includes unique member benefits — scholarships, community grants & more. AMF Licensed #179631.",
+    "Compare Foresters life insurance quotes with 20+ Canadian carriers. Plans with member benefits, reviewed by AMF-licensed brokers. Free advice.",
   keywords:
     "Foresters life insurance Canada, Foresters Financial insurance quote, Foresters term life insurance, Foresters BrightLife Term, Foresters member benefits, Foresters insurance broker Montreal, Foresters insurance Quebec, compare Foresters insurance, Foresters broker Canada, assurance vie Foresters, Foresters assurance vie Québec, courtier Foresters Montréal",
-  alternates: { canonical: "https://quotes-lifeinsurance.com/foresters-life-insurance-quote" },
+  alternates: { canonical: "https://quotes-lifeinsurance.com/foresters-life-insurance-quote/" },
   openGraph: {
     type: "website", locale: "en_CA", alternateLocale: "fr_CA",
-    url: "https://quotes-lifeinsurance.com/foresters-life-insurance-quote",
+    url: "https://quotes-lifeinsurance.com/foresters-life-insurance-quote/",
     siteName: "Quotes Life Insurance",
     title: "Foresters Life Insurance Canada | Compare & Get a Free Quote",
     description: "DCW Financial Inc. compares Foresters with 20+ Canadian carriers to find your best rate. Free quotes, no fees. AMF Licensed.",
@@ -28,9 +31,12 @@ export const metadata: Metadata = {
   },
 };
 
+const FAQS = carrierFaqs("Foresters", "Foresters");
+
 export default function ForestersPage() {
   return (
     <>
+      <CarrierJsonLd slug="foresters-life-insurance-quote" carrier="Foresters" description={metadata.description as string} faqs={FAQS.en} />
       <Header />
       <main>
         {/* 1. Hero with Foresters logo */}
@@ -51,6 +57,7 @@ export default function ForestersPage() {
         {/* 4. Full Foresters deep-dive */}
         <ForestersInfoSection />
         {/* 5. Rest of page */}
+        <FaqAccordion faqs={FAQS.en} faqsFr={FAQS.fr} heading="Foresters life insurance: common questions" headingFr="Assurance vie Foresters : questions fréquentes" background="var(--bg-soft)" />
         <PartnersSection />
         <AboutSection />
         <GoogleReviewsSection />

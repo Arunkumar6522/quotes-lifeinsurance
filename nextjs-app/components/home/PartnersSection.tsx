@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 const logos = [
   { file: "assumption.png",        name: "Assumption Life" },
   { file: "canada protection.png", name: "Canada Protection Plan" },
+  { file: "canadalife.png",        name: "Canada Life" },
   { file: "desjardins.png",        name: "Desjardins" },
   { file: "edgebenefits.png",      name: "Edge Benefits" },
   { file: "empire life.png",       name: "Empire Life" },
@@ -17,7 +18,7 @@ const logos = [
   { file: "uv insurance.png",      name: "UV Insurance" },
 ];
 
-// 2 copies — with width:max-content, -50% = exactly 1 set of 11 logos → perfect seamless loop
+// 2 copies — with width:max-content, -50% = exactly 1 set of 12 logos → perfect seamless loop
 const allLogos = [...logos, ...logos];
 
 export default function PartnersSection() {

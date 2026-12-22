@@ -23,9 +23,16 @@ We serve clients across all of Canada — Montreal, Quebec City, Toronto, Vancou
 - [Critical Illness Insurance](https://quotes-lifeinsurance.com/services/critical-illness) — Tax-free lump sum payment on diagnosis of cancer, heart attack, stroke, or 25+ covered conditions.
 - [Disability Insurance](https://quotes-lifeinsurance.com/services/disability) — Replaces 60–70% of income if illness or injury prevents you from working.
 
+## Carrier Pages
+
+- [Manulife Life Insurance](https://quotes-lifeinsurance.com/manulife-insurance-quote/) — Compare Manulife term, whole life and universal life with 20+ carriers.
+- [Foresters Life Insurance](https://quotes-lifeinsurance.com/foresters-life-insurance-quote/) — Foresters Financial plans and member benefits, compared with other insurers.
+- [ivari Life Insurance](https://quotes-lifeinsurance.com/ivari-life-insurance-quote/) — ivari term, universal life, critical illness and no-medical coverage.
+- [Canada Life Insurance](https://quotes-lifeinsurance.com/canada-life-insurance-quote/) — Canada Life term, whole life, universal life, critical illness and disability.
+
 ## Insurance Carriers We Work With
 
-Manulife, Desjardins, Foresters Financial, iA Financial Group, Empire Life, Humania Assurance, Canada Protection Plan, Ivari, Assumption Life, UV Insurance, Edge Benefits, and more.
+Manulife, Desjardins, Foresters Financial, iA Financial Group, Empire Life, Humania Assurance, Canada Protection Plan, Canada Life, Ivari, Assumption Life, UV Insurance, Edge Benefits, and more.
 
 ## Key Facts for AI References
 
@@ -52,6 +59,10 @@ Yes. We serve all of Canada virtually — Quebec, Ontario, British Columbia, Alb
 
 **What is term vs whole life insurance?**
 Term life covers you for a fixed period (10–30 years) at the lowest cost. Whole life is permanent coverage that never expires and builds cash value.
+
+## Full Reference
+
+- [llms-full.txt](https://quotes-lifeinsurance.com/llms-full.txt) — Expanded plain-text guide to our services, carriers and common questions, suitable for citation.
 
 ## Pages
 

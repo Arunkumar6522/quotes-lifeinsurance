@@ -69,19 +69,122 @@ export const metadata: Metadata = {
       "Compare 20+ top Canadian life insurance carriers. Free quotes, no fees, expert advice from AMF licensed brokers.",
     images: ["https://quotes-lifeinsurance.com/og-image.png"],
   },
-  alternates: {
-    canonical: "https://quotes-lifeinsurance.com",
-    languages: {
-      "en-CA": "https://quotes-lifeinsurance.com",
-      "fr-CA": "https://quotes-lifeinsurance.com",
-    },
-  },
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
   },
 };
+
+// Site-wide structured data, rendered server-side so crawlers see it in the static HTML.
+const ORG_JSONLD = JSON.stringify(JSON.parse(`{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "InsuranceAgency",
+      "@id": "https://quotes-lifeinsurance.com/#organization",
+      "name": "DCW Financial Inc.",
+      "alternateName": "Quotes Life Insurance",
+      "url": "https://quotes-lifeinsurance.com",
+      "logo": "https://quotes-lifeinsurance.com/logo.png",
+      "description": "DCW Financial Inc. is an AMF-licensed independent life insurance brokerage in Montreal, Quebec. We compare 20+ top Canadian carriers including Manulife, Desjardins, Foresters, iA Financial, Empire Life, Humania, and more to find the best coverage at the lowest rate. Our advice is always 100% free.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "4900 Rue Jean-Talon O UNIT 200",
+        "addressLocality": "Montreal",
+        "addressRegion": "QC",
+        "postalCode": "H4P 1W9",
+        "addressCountry": "CA"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "Canada"
+        },
+        {
+          "@type": "Province",
+          "name": "Quebec"
+        },
+        {
+          "@type": "Province",
+          "name": "Ontario"
+        },
+        {
+          "@type": "Province",
+          "name": "British Columbia"
+        }
+      ],
+      "serviceType": [
+        "Term Life Insurance",
+        "Whole Life Insurance",
+        "Universal Life Insurance",
+        "Critical Illness Insurance",
+        "Disability Insurance",
+        "Health and Dental Insurance",
+        "Travel Insurance",
+        "Business Insurance"
+      ],
+      "knowsAbout": [
+        "Life Insurance Canada",
+        "Term Life Insurance Canada",
+        "Whole Life Insurance Canada",
+        "Critical Illness Insurance Canada",
+        "Disability Insurance Canada",
+        "Manulife Insurance",
+        "Desjardins Insurance",
+        "Foresters Financial",
+        "iA Financial Group",
+        "AMF Regulated Insurance",
+        "Independent Insurance Broker",
+        "Free Life Insurance Quotes Canada"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "name": "Denesh Logeswaran",
+          "jobTitle": "Co-Founder & Director"
+        },
+        {
+          "@type": "Person",
+          "name": "Lucia Medina",
+          "jobTitle": "Co-Founder & Director"
+        }
+      ],
+      "license": "AMF Licence #179631",
+      "telephone": "+1-514-662-0403",
+      "priceRange": "Free",
+      "foundingDate": "2024",
+      "knowsLanguage": [
+        "en-CA",
+        "fr-CA"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+1-514-662-0403",
+        "email": "info@quotes-lifeinsurance.com",
+        "contactType": "customer service",
+        "availableLanguage": [
+          "English",
+          "French"
+        ],
+        "areaServed": "CA"
+      },
+      "sameAs": [
+        "https://maps.google.com/?cid=5123821588915673731"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://quotes-lifeinsurance.com/#website",
+      "url": "https://quotes-lifeinsurance.com",
+      "name": "Quotes Life Insurance",
+      "description": "Free life insurance quotes from 20+ top Canadian carriers. AMF licensed broker.",
+      "publisher": {
+        "@id": "https://quotes-lifeinsurance.com/#organization"
+      }
+    }
+  ]
+}`)).replace(/</g, "\\u003c");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -99,6 +202,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
         {/* llms.txt — for AI/LLM discoverability (ChatGPT, Claude, Perplexity, Gemini) */}
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt — AI readable site summary" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLMs-full.txt — detailed AI readable reference" />
         {/* Preload hero background — reduces LCP */}
         <link rel="preload" as="image" href="/hero-bg.jpg" fetchPriority="high" />
         {/* Preconnect to external services */}
@@ -107,135 +211,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://app.leadcapture.io" />
         <link rel="dns-prefetch" href="https://maps.googleapis.com" />
         {/* JSON-LD Structured Data — for Google, LLMs & AI search */}
-        <Script id="jsonld-org" type="application/ld+json" strategy="afterInteractive">{`
-        {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "InsuranceAgency",
-              "@id": "https://quotes-lifeinsurance.com/#organization",
-              "name": "DCW Financial Inc.",
-              "alternateName": "Quotes Life Insurance",
-              "url": "https://quotes-lifeinsurance.com",
-              "logo": "https://quotes-lifeinsurance.com/logo.png",
-              "description": "DCW Financial Inc. is an AMF-licensed independent life insurance brokerage in Montreal, Quebec. We compare 20+ top Canadian carriers including Manulife, Desjardins, Foresters, iA Financial, Empire Life, Humania, and more to find the best coverage at the lowest rate. Our advice is always 100% free.",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "4900 Rue Jean-Talon O UNIT 200",
-                "addressLocality": "Montreal",
-                "addressRegion": "QC",
-                "postalCode": "H4P 1W9",
-                "addressCountry": "CA"
-              },
-              "areaServed": [
-                { "@type": "Country", "name": "Canada" },
-                { "@type": "Province", "name": "Quebec" },
-                { "@type": "Province", "name": "Ontario" },
-                { "@type": "Province", "name": "British Columbia" }
-              ],
-              "serviceType": [
-                "Term Life Insurance",
-                "Whole Life Insurance",
-                "Universal Life Insurance",
-                "Critical Illness Insurance",
-                "Disability Insurance",
-                "Health and Dental Insurance",
-                "Travel Insurance",
-                "Business Insurance"
-              ],
-              "knowsAbout": [
-                "Life Insurance Canada",
-                "Term Life Insurance Canada",
-                "Whole Life Insurance Canada",
-                "Critical Illness Insurance Canada",
-                "Disability Insurance Canada",
-                "Manulife Insurance",
-                "Desjardins Insurance",
-                "Foresters Financial",
-                "iA Financial Group",
-                "AMF Regulated Insurance",
-                "Independent Insurance Broker",
-                "Free Life Insurance Quotes Canada"
-              ],
-              "founder": [
-                { "@type": "Person", "name": "Denesh Logeswaran", "jobTitle": "Co-Founder & Director" },
-                { "@type": "Person", "name": "Lucia Medina", "jobTitle": "Co-Founder & Director" }
-              ],
-              "license": "AMF Licence #179631",
-              "telephone": "+1-514-662-0403",
-              "priceRange": "Free",
-              "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "5.0",
-                "reviewCount": "1",
-                "bestRating": "5",
-                "worstRating": "1"
-              },
-              "sameAs": [
-                "https://maps.google.com/?cid=5123821588915673731"
-              ]
-            },
-            {
-              "@type": "WebSite",
-              "@id": "https://quotes-lifeinsurance.com/#website",
-              "url": "https://quotes-lifeinsurance.com",
-              "name": "Quotes Life Insurance",
-              "description": "Free life insurance quotes from 20+ top Canadian carriers. AMF licensed broker.",
-              "publisher": { "@id": "https://quotes-lifeinsurance.com/#organization" },
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": "https://quotes-lifeinsurance.com/articles?q={search_term_string}",
-                "query-input": "required name=search_term_string"
-              }
-            },
-            {
-              "@type": "FAQPage",
-              "mainEntity": [
-                {
-                  "@type": "Question",
-                  "name": "How much does life insurance cost in Canada?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Life insurance costs in Canada vary by age, health, and coverage amount. A healthy 30-year-old can get $500,000 in term life insurance for as low as $25-$40/month. We compare 20+ carriers to find you the best rate. Get a free quote to see your exact price."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "What is the best life insurance in Canada?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The best life insurance in Canada depends on your needs and budget. Top carriers include Manulife, Desjardins, Foresters, iA Financial, Empire Life, and Canada Protection Plan. As an independent broker, we compare all of them to find what's best for you."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "Is life insurance advice free in Canada?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes, working with an independent insurance broker like DCW Financial Inc. is 100% free. We are compensated by the insurance carrier only if you choose to take a policy. You never pay us a fee."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "Do I need life insurance in Canada?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "If anyone depends on your income — a spouse, children, or business partner — life insurance is essential. It replaces your income, pays off debts, covers funeral costs, and protects your family's financial future."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "What is term life insurance in Canada?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Term life insurance provides coverage for a set period (10, 20, or 30 years). It's the most affordable type of life insurance in Canada and is ideal for protecting your family during your working years. Coverage amounts typically range from $100,000 to $10 million."
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      `}</Script>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSONLD }} />
       {/* Google Analytics 4 */}
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-9MV5RVSERD"

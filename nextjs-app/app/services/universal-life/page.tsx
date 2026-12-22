@@ -12,9 +12,9 @@ import ServiceTrustSection from "@/components/ServiceTrustSection";
 
 export const metadata: Metadata = serviceMetadata({
   slug: "universal-life",
-  title: "Universal Life Insurance Canada | Tax-Sheltered Investment — Free Quotes",
+  title: "Universal Life Insurance Quotes Canada | Tax-Sheltered",
   description:
-    "Compare universal life insurance quotes in Canada. Permanent coverage with tax-sheltered investments, flexible premiums and investment account options. Manulife UL, iA Financial and 20+ carriers compared by independent AMF-licensed brokers in Montreal. Free, no obligation.",
+    "Compare universal life insurance quotes in Canada from 20+ insurers. Flexible premiums, tax-sheltered growth, permanent coverage. Free broker advice.",
   keywords: [
     // Primary
     "universal life insurance Canada", "universal life insurance quotes Canada",
@@ -55,8 +55,8 @@ const data = {
   h1Fr: "Assurance vie universelle",
   h1b: "Get Your Free Quote",
   h1bFr: "Obtenez votre soumission gratuite",
-  heroSub: "Permanent coverage with flexible premiums and tax-sheltered growth. We compare universal life quotes from 20+ Canadian insurers to find the right fit. Our advice is always",
-  heroSubFr: "Une couverture permanente avec primes flexibles et croissance à l'abri de l'impôt. Nous comparons les soumissions vie universelle de plus de 20 assureurs canadiens. Nos conseils sont toujours",
+  heroSub: "Universal life insurance gives you permanent coverage with flexible premiums and tax-sheltered growth. We compare universal life insurance quotes from 20+ Canadian insurers to find the right fit. Our advice is always",
+  heroSubFr: "L'assurance vie universelle vous offre une couverture permanente avec primes flexibles et croissance à l'abri de l'impôt. Nous comparons les soumissions d'assurance vie universelle de plus de 20 assureurs canadiens. Nos conseils sont toujours",
   tagline: "Permanent protection with flexible premiums and tax-sheltered growth.",
   taglineFr: "Protection permanente avec primes flexibles et croissance à l'abri de l'impôt.",
   icon: "📈",
@@ -84,12 +84,33 @@ const data = {
       ],
     },
     {
-      heading: "Universal life vs. whole life insurance",
+      heading: "Universal life vs. whole life insurance: which is better?",
       paragraphs: [
         "Both are permanent policies. Whole life gives you fixed premiums and a guaranteed cash value, which suits people who want certainty. Universal life gives you flexibility: adjust premiums, change the death benefit and pick your investments, in exchange for taking on more of the investment risk.",
         "Our AMF-licensed brokers compare universal life insurance quotes and illustrations from 20+ Canadian carriers, stress-test the assumptions, and show you what each option could mean for your coverage and cash value. The advice is always free.",
       ],
     },
+    {
+      "heading": "Is universal life insurance a tax shelter in Canada?",
+      "paragraphs": [
+        "Universal life insurance can act as a tax-sheltered investment. Within the limits of Canada's exempt-policy rules, the investment account in your policy grows tax-deferred, and the death benefit is generally paid to your beneficiaries tax-free. That is why it is often considered by people who have already used their RRSP and TFSA room.",
+        "Tax rules are technical and depend on how the policy is designed and used, so we review the illustration with you and recommend confirming the details with your tax advisor."
+      ]
+    },
+    {
+      "heading": "Universal life vs. term life insurance",
+      "paragraphs": [
+        "Term life insurance covers you for a fixed period at the lowest starting cost and builds no cash value. Universal life is permanent, costs more, and adds an investment account and flexible premiums. Term suits temporary needs such as a mortgage or young children. Universal life suits lifelong needs such as estate planning, business succession and tax-sheltered growth.",
+        "Many clients hold both: term for the years of greatest financial responsibility, and universal life for the long-term plan. We compare quotes for each so you can see the real cost difference."
+      ]
+    },
+    {
+      "heading": "Universal life insurance investment options",
+      "paragraphs": [
+        "Inside a universal life policy you typically choose how the account is invested: guaranteed interest accounts, GIC-style options, or market-linked funds and index accounts. Safer options offer stability with lower growth. Market-linked options can grow more but can also lose value.",
+        "Our brokers compare the investment menus, fees and illustrated returns across insurers, and stress-test the projections so you know what happens if returns are lower than expected."
+      ]
+    }
   ],
   sectionsFr: [
     {
@@ -100,12 +121,38 @@ const data = {
       ],
     },
     {
-      heading: "Assurance vie universelle ou vie entière ?",
+      heading: "Assurance vie universelle ou vie entière : laquelle choisir ?",
       paragraphs: [
         "Les deux sont des polices permanentes. La vie entière offre des primes fixes et une valeur de rachat garantie, pour ceux qui recherchent la certitude. La vie universelle offre de la flexibilité : ajuster les primes, modifier la prestation de décès et choisir vos placements, en contrepartie d'un risque de placement plus élevé.",
         "Nos courtiers titulaires d'un permis de l'AMF comparent les soumissions et illustrations de plus de 20 assureurs canadiens, vérifient les hypothèses et vous montrent ce que chaque option peut représenter pour votre couverture. Nos conseils sont toujours gratuits.",
       ],
     },
+    {
+      "heading": "L'assurance vie universelle est-elle un abri fiscal au Canada ?",
+      "paragraphs": [
+        "L'assurance vie universelle peut servir de placement à l'abri de l'impôt. Dans les limites des règles canadiennes sur les polices exemptes, le compte de placement croît à l'abri de l'impôt et la prestation de décès est généralement versée aux bénéficiaires en franchise d'impôt. C'est pourquoi elle est souvent envisagée par ceux qui ont déjà utilisé leur REER et leur CELI.",
+        "Les règles fiscales sont techniques et dépendent de la conception et de l'utilisation de la police. Nous examinons l'illustration avec vous et vous recommandons de valider les détails avec votre fiscaliste."
+      ]
+    },
+    {
+      "heading": "Assurance vie universelle ou assurance temporaire",
+      "paragraphs": [
+        "L'assurance temporaire vous couvre pour une période déterminée, au coût initial le plus bas, sans valeur de rachat. La vie universelle est permanente, coûte plus cher et ajoute un compte de placement et des primes flexibles. La temporaire convient aux besoins temporaires (hypothèque, jeunes enfants). La vie universelle convient aux besoins à long terme : succession, relève d'entreprise, croissance à l'abri de l'impôt.",
+        "Plusieurs clients détiennent les deux : de la temporaire pour les années de plus grande responsabilité financière et de la vie universelle pour le plan à long terme. Nous comparons les soumissions de chacune pour vous montrer l'écart de coût réel."
+      ]
+    },
+    {
+      "heading": "Options de placement en assurance vie universelle",
+      "paragraphs": [
+        "Dans une police vie universelle, vous choisissez généralement comment le compte est investi : comptes à intérêt garanti, options de type CPG, fonds ou indices liés au marché. Les options prudentes offrent de la stabilité avec une croissance plus faible. Les options liées au marché peuvent croître davantage, mais aussi perdre de la valeur.",
+        "Nos courtiers comparent les choix de placement, les frais et les rendements illustrés chez différents assureurs et testent les projections pour que vous sachiez ce qui arrive si les rendements sont inférieurs aux attentes."
+      ]
+    }
+  ],
+  related: [
+    { label: "Whole life insurance", labelFr: "Assurance vie entière", href: "/services/whole-life" },
+    { label: "Permanent life insurance", labelFr: "Assurance vie permanente", href: "/services/permanent-life" },
+    { label: "Term life insurance", labelFr: "Assurance vie temporaire", href: "/services/term-life" },
   ],
   bestFor: [
     "High-income earners seeking tax-advantaged investing",
@@ -130,6 +177,22 @@ const data = {
     { q: "How much does universal life insurance cost in Canada?", a: "Cost depends on your age, health, coverage amount, how much you deposit and how the funds are invested. Universal life usually costs more than term because it is permanent. Request a free quote and we will compare 20+ carriers." },
     { q: "Who should consider universal life insurance?", a: "It is often considered by business owners, high-income earners who have used their RRSP and TFSA room, and families planning an estate, who want permanent coverage and flexibility." },
     { q: "What happens if the investments in my policy underperform?", a: "You may need to increase deposits, or coverage could be reduced or lapse if the account cannot cover the cost of insurance. Our brokers review projections and risks with you before you buy." },
+    {
+      "q": "Is universal life insurance a tax shelter in Canada?",
+      "a": "It can be. Within Canada's exempt-policy limits, investment growth inside the policy is tax-deferred and the death benefit is generally paid tax-free. How much benefit you get depends on how the policy is designed, so ask your broker and tax advisor to review the illustration."
+    },
+    {
+      "q": "Universal life vs. term life: which is better?",
+      "a": "Neither is better for everyone. Term is cheaper and suits temporary needs like a mortgage. Universal life costs more but is permanent and adds tax-sheltered investing, which suits estate planning and long-term goals. Many people hold both."
+    },
+    {
+      "q": "Can I get a universal life insurance quote online?",
+      "a": "Yes. Use the form at the top of this page and a licensed broker will compare universal life quotes and illustrations from 20+ Canadian insurers, then contact you. It is free and there is no obligation."
+    },
+    {
+      "q": "What are the investment options in a universal life policy?",
+      "a": "Usually a mix of guaranteed interest options and market-linked funds or index accounts. The menu, fees and illustrated returns vary by insurer, which is why comparing carriers matters."
+    }
   ],
   faqsFr: [
     { q: "Quelle est la différence entre la vie universelle et la vie entière ?", a: "Les deux sont des polices permanentes. La vie entière a des primes fixes et une valeur de rachat garantie. La vie universelle offre des primes flexibles liées à des options d'investissement." },
@@ -140,6 +203,22 @@ const data = {
     { q: "Combien coûte l'assurance vie universelle au Canada ?", a: "Le coût dépend de votre âge, de votre santé, du montant de couverture, de vos dépôts et des placements choisis. La vie universelle coûte généralement plus cher que l'assurance temporaire parce qu'elle est permanente. Demandez une soumission gratuite." },
     { q: "Qui devrait envisager l'assurance vie universelle ?", a: "Elle est souvent envisagée par les propriétaires d'entreprise, les personnes à revenus élevés qui ont utilisé leur REER et leur CELI, et les familles qui planifient leur succession." },
     { q: "Que se passe-t-il si les placements de ma police sont moins performants ?", a: "Vous pourriez devoir augmenter vos dépôts, ou la couverture pourrait être réduite ou prendre fin si le compte ne suffit pas à payer le coût de l'assurance. Nos courtiers examinent les projections et les risques avec vous avant l'achat." },
+    {
+      "q": "L'assurance vie universelle est-elle un abri fiscal au Canada ?",
+      "a": "Elle peut l'être. Dans les limites des règles canadiennes sur les polices exemptes, la croissance des placements dans la police est à l'abri de l'impôt et la prestation de décès est généralement versée en franchise d'impôt. L'avantage dépend de la conception de la police : demandez à votre courtier et à votre fiscaliste d'examiner l'illustration."
+    },
+    {
+      "q": "Vie universelle ou assurance temporaire : laquelle est préférable ?",
+      "a": "Aucune n'est meilleure pour tous. La temporaire est moins chère et convient aux besoins temporaires comme une hypothèque. La vie universelle coûte plus cher, mais elle est permanente et offre un placement à l'abri de l'impôt, ce qui convient à la planification successorale et aux objectifs à long terme. Plusieurs personnes détiennent les deux."
+    },
+    {
+      "q": "Puis-je obtenir une soumission d'assurance vie universelle en ligne ?",
+      "a": "Oui. Utilisez le formulaire en haut de cette page : un courtier agréé comparera les soumissions et illustrations vie universelle de plus de 20 assureurs canadiens, puis communiquera avec vous. C'est gratuit et sans engagement."
+    },
+    {
+      "q": "Quelles sont les options de placement d'une police vie universelle ?",
+      "a": "Généralement un mélange d'options à intérêt garanti et de fonds ou d'indices liés au marché. Le choix, les frais et les rendements illustrés varient selon l'assureur, d'où l'importance de comparer."
+    }
   ],
 };
 

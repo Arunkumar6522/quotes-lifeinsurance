@@ -8,20 +8,21 @@ import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import BlogSection from "@/components/home/BlogSection";
 import CtaSection from "@/components/home/CtaSection";
+import CarrierJsonLd from "@/components/CarrierJsonLd";
 import { ExpertAdvisorsSection, ManulifeInfoSection } from "./ClientSections";
 import ManulifeIntro from "./ManulifeIntroSection";
 import ManulifeFAQ from "./ManulifeFAQ";
 
 export const metadata: Metadata = {
-  title: "Manulife Life Insurance Canada | Compare & Get a Free Quote | DCW Financial",
+  title: "Manulife Life Insurance Quotes Canada | Compare & Save",
   description:
-    "Looking for Manulife life insurance? DCW Financial Inc. compares Manulife alongside 20+ top Canadian carriers — Desjardins, Foresters, iA Financial & more — to find you the best rate. 100% free advice. AMF Licensed #179631.",
+    "Compare Manulife life insurance quotes with 20+ Canadian carriers: term, whole life and universal life. Free advice from AMF-licensed brokers.",
   keywords:
     "Manulife life insurance Canada, Manulife insurance quote, Manulife term life insurance, Manulife whole life insurance, Manulife insurance broker, Manulife insurance Montreal, Manulife insurance Quebec, compare Manulife insurance, Manulife insurance rates, Manulife insurance review, Manulife broker Canada, assurance vie Manuvie, Manuvie assurance vie Québec, courtier Manuvie Montréal",
-  alternates: { canonical: "https://quotes-lifeinsurance.com/manulife-insurance-quote" },
+  alternates: { canonical: "https://quotes-lifeinsurance.com/manulife-insurance-quote/" },
   openGraph: {
     type: "website", locale: "en_CA", alternateLocale: "fr_CA",
-    url: "https://quotes-lifeinsurance.com/manulife-insurance-quote",
+    url: "https://quotes-lifeinsurance.com/manulife-insurance-quote/",
     siteName: "Quotes Life Insurance",
     title: "Manulife Life Insurance Canada | Compare & Get a Free Quote",
     description: "DCW Financial Inc. compares Manulife with 20+ Canadian carriers to find your best rate. Free quotes, no fees. AMF Licensed.",
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
 export default function ManulifePage() {
   return (
     <>
+      <CarrierJsonLd slug="manulife-insurance-quote" carrier="Manulife" description={metadata.description as string} />
       <Header />
       <main>
         {/* 1. Hero with Manulife logo */}

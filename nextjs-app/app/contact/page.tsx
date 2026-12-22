@@ -20,7 +20,7 @@ const faqsEn = [
   { q: "How long does it take to get life insurance in Canada?", a: "Many term life policies can be approved in as little as 24–72 hours for healthy applicants. Some policies require a medical exam which can take 2–4 weeks. We'll guide you through the fastest path for your situation." },
   { q: "Can I get life insurance if I have a pre-existing condition?", a: "Yes, in most cases. Some carriers specialize in high-risk or simplified issue policies. Canada Protection Plan, for example, offers guaranteed life insurance with no medical questions. We'll match you with the right carrier." },
   { q: "Do you serve clients outside of Montreal?", a: "Absolutely. While we are based in Montreal, we serve clients across all of Canada including Quebec, Ontario, British Columbia, Alberta, and more — all virtually and by phone." },
-  { q: "What insurance companies do you work with?", a: "We work with 20+ top Canadian carriers including Manulife, Desjardins, Foresters, iA Financial, Empire Life, Humania, Canada Protection Plan, Ivari, Assumption Life, UV Insurance, and Edge Benefits." },
+  { q: "What insurance companies do you work with?", a: "We work with 20+ top Canadian carriers including Manulife, Desjardins, Foresters, iA Financial, Empire Life, Humania, Canada Protection Plan, Canada Life, Ivari, Assumption Life, UV Insurance, and Edge Benefits." },
   { q: "How do I get started?", a: "Click 'Get My Free Quote' anywhere on this site, or call us at 514-662-0403. We'll have a quick conversation to understand your needs and present you with the best options from across our carrier network." },
 ];
 
@@ -31,7 +31,7 @@ const faqsFr = [
   { q: "Combien de temps faut-il pour obtenir une assurance vie au Canada ?", a: "De nombreuses polices d'assurance temporaire peuvent être approuvées en aussi peu que 24 à 72 heures pour les demandeurs en bonne santé. Certaines polices nécessitent un examen médical pouvant prendre jusqu'à 2 à 4 semaines." },
   { q: "Puis-je obtenir une assurance vie si j'ai des conditions préexistantes ?", a: "Oui, dans la plupart des cas. Certains assureurs se spécialisent dans les polices pour demandeurs à risque élevé. Canada Protection Plan, par exemple, offre une assurance vie garantie sans questions médicales." },
   { q: "Servez-vous des clients en dehors de Montréal ?", a: "Absolument. Bien que nous soyons basés à Montréal, nous servons des clients partout au Canada — Québec, Ontario, Colombie-Britannique, Alberta et plus encore — entièrement en ligne et par téléphone." },
-  { q: "Avec quelles compagnies d'assurance travaillez-vous ?", a: "Nous travaillons avec plus de 20 assureurs canadiens de premier plan, notamment Manuvie, Desjardins, Foresters, iA Financière, Empire Vie, Humania, Canada Protection Plan, Ivari, Assumption Life, UV Assurance et Edge Benefits." },
+  { q: "Avec quelles compagnies d'assurance travaillez-vous ?", a: "Nous travaillons avec plus de 20 assureurs canadiens de premier plan, notamment Manuvie, Desjardins, Foresters, iA Financière, Empire Vie, Humania, Canada Protection Plan, Canada Vie, Ivari, Assumption Life, UV Assurance et Edge Benefits." },
   { q: "Comment commencer ?", a: "Cliquez sur 'Obtenir mon devis gratuit' n'importe où sur ce site, ou appelez-nous au 514-662-0403. Nous aurons une conversation rapide pour comprendre vos besoins et vous présenter les meilleures options." },
 ];
 

@@ -23,6 +23,7 @@ const carrierLogos = [
   { name: "iA Financial", logo: "/company/iafinancial.png" },
   { name: "Assumption", logo: "/company/assumption.png" },
   { name: "Ivari", logo: "/company/ivari.png" },
+  { name: "Canada Life", logo: "/company/canadalife.png" },
   { name: "Edge Benefits", logo: "/company/edgebenefits.png" },
   { name: "UV Insurance", logo: "/company/uv insurance.png" },
 ];

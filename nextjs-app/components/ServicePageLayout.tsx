@@ -37,6 +37,14 @@ export interface ServicePageProps {
   heroSubFr?: string;
   sections?: { heading: string; paragraphs: string[] }[]; // extra keyword-rich content
   sectionsFr?: { heading: string; paragraphs: string[] }[];
+  related?: { label: string; labelFr: string; href: string }[]; // internal links to sibling pages
+  // Real premium examples (approved figures only). Renders nothing when omitted.
+  priceExamples?: {
+    heading: string; headingFr: string;
+    intro: string; introFr: string;
+    rows: { label: string; labelFr: string; price: string; priceFr: string }[];
+    note: string; noteFr: string;
+  };
 }
 
 /* ── Per-service SVG icons ─────────────────────────────── */
@@ -243,6 +251,35 @@ export default function ServicePageLayout({ data, children }: { data: ServicePag
                     {sec.paragraphs.map((para, i) => <p key={i} className="sp-article-p">{para}</p>)}
                   </div>
                 ))}
+
+                {/* Premium examples (only when real, approved figures are provided) */}
+                {data.priceExamples && (
+                  <div className="sp-article sp-price">
+                    <h2 className="sp-section-h2">{lang === "fr" ? data.priceExamples.headingFr : data.priceExamples.heading}</h2>
+                    <p className="sp-article-p">{lang === "fr" ? data.priceExamples.introFr : data.priceExamples.intro}</p>
+                    <div className="sp-price-table" role="table">
+                      {data.priceExamples.rows.map((r) => (
+                        <div key={r.label} className="sp-price-row" role="row">
+                          <span role="cell">{lang === "fr" ? r.labelFr : r.label}</span>
+                          <strong role="cell">{lang === "fr" ? r.priceFr : r.price}</strong>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="sp-price-note">{lang === "fr" ? data.priceExamples.noteFr : data.priceExamples.note}</p>
+                  </div>
+                )}
+
+                {/* Internal links to sibling pages */}
+                {data.related && (
+                  <div className="sp-related">
+                    <p className="sp-related-h">{lang === "fr" ? "Comparez aussi" : "Also compare"}</p>
+                    <div className="sp-related-links">
+                      {data.related.map((r) => (
+                        <Link key={r.href} href={r.href} className="sp-related-link">{lang === "fr" ? r.labelFr : r.label} →</Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Video below description — Term Life */}
                 {data.videoId && (
@@ -502,6 +539,20 @@ export default function ServicePageLayout({ data, children }: { data: ServicePag
           box-shadow: 0 4px 24px rgba(0,167,89,0.4);
         }
         .sp-hero-cta:hover { background: #B8880F; transform: translateY(-2px); }
+
+        /* Premium examples */
+        .sp-price-table { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 16px 0 10px; }
+        .sp-price-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 18px; font-size: 14px; color: var(--body); border-bottom: 1px solid var(--border); }
+        .sp-price-row:last-child { border-bottom: none; }
+        .sp-price-row strong { color: var(--green); font-weight: 800; white-space: nowrap; }
+        .sp-price-note { font-size: 12px; color: var(--muted); line-height: 1.6; font-style: italic; }
+
+        /* Related links */
+        .sp-related { margin: -16px 0 40px; }
+        .sp-related-h { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+        .sp-related-links { display: flex; flex-wrap: wrap; gap: 10px; }
+        .sp-related-link { font-size: 13px; font-weight: 700; color: var(--green); border: 1px solid var(--border); border-radius: 50px; padding: 8px 16px; text-decoration: none; transition: border-color 0.2s; }
+        .sp-related-link:hover { border-color: var(--green); }
 
         /* Article sections */
         .sp-article { margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }

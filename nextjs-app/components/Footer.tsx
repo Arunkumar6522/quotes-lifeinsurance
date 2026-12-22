@@ -21,6 +21,13 @@ export default function Footer() {
     { label: t.disability,     href: "/services/disability" },
   ];
 
+  const carrierLinks = [
+    { label: "Manulife",    href: "/manulife-insurance-quote" },
+    { label: "Foresters",   href: "/foresters-life-insurance-quote" },
+    { label: "ivari",       href: "/ivari-life-insurance-quote" },
+    { label: "Canada Life", href: "/canada-life-insurance-quote" },
+  ];
+
   return (
     <footer className="footer">
       <div className="container footer-grid">
@@ -97,6 +104,20 @@ export default function Footer() {
           </ul>
         </div>
 
+        {/* Col — Carriers (crawlable links to every carrier landing page) */}
+        <div className="footer-col">
+          <h4 className="footer-col-h">{lang === "fr" ? "Nos assureurs" : "Our Carriers"}</h4>
+          <ul className="footer-list">
+            {carrierLinks.map((c) => (
+              <li key={c.href}>
+                <Link href={c.href} className="footer-link">
+                  <span className="footer-arrow">›</span>{c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
       </div>
 
       {/* Bottom bar */}
@@ -119,7 +140,7 @@ export default function Footer() {
         /* 3-col grid — brand left, quick links center, services right */
         .footer-grid {
           display: grid;
-          grid-template-columns: 1.5fr 1fr 1fr;
+          grid-template-columns: 1.5fr 1fr 1fr 1fr;
           gap: 48px;
           padding: 56px 0 48px;
         }

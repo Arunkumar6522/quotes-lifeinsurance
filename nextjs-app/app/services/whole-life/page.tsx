@@ -11,9 +11,9 @@ import ServiceTrustSection from "@/components/ServiceTrustSection";
 
 export const metadata: Metadata = serviceMetadata({
   slug: "whole-life",
-  title: "Whole Life Insurance Canada | Guaranteed Cash Value — Free Quotes",
+  title: "Whole Life Insurance Quotes Canada | Compare Rates & Cost",
   description:
-    "Get whole life insurance quotes in Canada. Guaranteed premiums, guaranteed cash value and participating dividends from Manulife, Desjardins, Foresters and 20+ top carriers. Independent AMF-licensed brokers serving Montreal and all of Canada. Free comparison, no obligation.",
+    "Compare whole life insurance quotes in Canada from 20+ insurers. See cost, guaranteed cash value and dividends. Free advice from AMF-licensed brokers.",
   keywords: [
     // Primary queries
     "whole life insurance Canada", "whole life insurance quotes Canada", "whole life insurance quote Canada 2026",
@@ -54,8 +54,8 @@ const data = {
   h1Fr: "Assurance vie entière",
   h1b: "Get Your Free Quote",
   h1bFr: "Obtenez votre soumission gratuite",
-  heroSub: "Lifetime protection with guaranteed premiums and cash value. We compare whole life quotes from 20+ Canadian insurers so you get the right policy at the right price. Our advice is always",
-  heroSubFr: "Une protection viagère avec primes et valeur de rachat garanties. Nous comparons les soumissions vie entière de plus de 20 assureurs canadiens pour vous trouver la bonne police au bon prix. Nos conseils sont toujours",
+  heroSub: "Whole life insurance gives you lifetime protection with guaranteed premiums and cash value. We compare whole life insurance quotes from 20+ Canadian insurers so you get the right policy at the right price. Our advice is always",
+  heroSubFr: "L'assurance vie entière vous offre une protection viagère avec primes et valeur de rachat garanties. Nous comparons les soumissions d'assurance vie entière de plus de 20 assureurs canadiens pour vous trouver la bonne police au bon prix. Nos conseils sont toujours",
   tagline: "Lifetime protection that never expires, with guaranteed growing cash value.",
   taglineFr: "Protection permanente qui n'expire jamais, avec une valeur de rachat garantie en croissance.",
   icon: "🏦",
@@ -83,12 +83,33 @@ const data = {
       ],
     },
     {
-      heading: "Whole life vs. term life vs. universal life",
+      heading: "Whole life vs. universal life vs. term life insurance: what is the difference?",
       paragraphs: [
         "Term life is the lowest-cost option and protects you for 10 to 30 years. Whole life costs more because it never expires and builds guaranteed cash value. Universal life is also permanent but gives you flexible premiums and investment choices instead of fixed guarantees.",
         "Not sure which one fits your family, your business or your estate plan? Our brokers compare whole life insurance rates and illustrations across Manulife, Desjardins, Foresters, iA Financial, Empire Life and more, then explain the trade-offs in plain language, at no cost to you.",
       ],
     },
+    {
+      "heading": "How much does whole life insurance cost in Canada?",
+      "paragraphs": [
+        "There is no single price for whole life insurance in Canada. Your premium is set by your age when you apply, your health and smoking status, the amount of coverage, the insurer, and whether the policy is participating. Because the premium is level for life, buying younger and healthier usually locks in a lower rate.",
+        "Whole life costs more than term because it never expires and builds guaranteed cash value. The fastest way to see real numbers is to compare illustrations from several insurers side by side. Our brokers do that for free and show you the premium, the guaranteed cash value and the projected dividends for each option."
+      ]
+    },
+    {
+      "heading": "Participating vs. non-participating whole life insurance",
+      "paragraphs": [
+        "A participating whole life policy shares in the insurer's results through annual dividends. Dividends are not guaranteed, but they can be used to buy paid-up additions, reduce your premiums, or be taken as cash, which can grow your coverage and cash value over time.",
+        "A non-participating policy has no dividends and generally a lower premium, with the guarantees fixed from the start. We explain the trade-offs and compare both types from Manulife, Desjardins, Foresters, iA Financial, Empire Life and other carriers."
+      ]
+    },
+    {
+      "heading": "Guaranteed acceptance whole life insurance and coverage after 60",
+      "paragraphs": [
+        "If health issues or age make standard policies hard to get, guaranteed acceptance and simplified-issue whole life policies can approve you with few or no health questions and no medical exam. Coverage amounts are usually lower, and many include a waiting period before the full death benefit is paid for non-accidental death.",
+        "Many Canadians over 60 use whole life to cover final expenses, leave an inheritance or pay estate taxes. Tell us your age and budget and we will show which insurers you are likely to qualify with."
+      ]
+    }
   ],
   sectionsFr: [
     {
@@ -99,12 +120,38 @@ const data = {
       ],
     },
     {
-      heading: "Vie entière, assurance temporaire ou vie universelle ?",
+      heading: "Assurance vie entière ou universelle : quelles sont les différences ?",
       paragraphs: [
         "L'assurance temporaire est la plus économique et vous protège pendant 10 à 30 ans. L'assurance vie entière coûte plus cher parce qu'elle n'expire jamais et accumule une valeur de rachat garantie. La vie universelle est aussi permanente, mais offre des primes flexibles et des choix de placements plutôt que des garanties fixes.",
         "Vous hésitez ? Nos courtiers comparent les tarifs et les illustrations de Manuvie, Desjardins, Foresters, iA Groupe financier, Empire Vie et plus encore, puis vous expliquent les différences simplement, sans frais.",
       ],
     },
+    {
+      "heading": "Combien coûte l'assurance vie entière au Canada ?",
+      "paragraphs": [
+        "Il n'existe pas de prix unique pour l'assurance vie entière au Canada. Votre prime dépend de votre âge à la souscription, de votre santé, de votre statut de fumeur, du montant de couverture, de l'assureur et du caractère participant ou non de la police. La prime étant fixe à vie, souscrire jeune et en bonne santé permet généralement d'obtenir un meilleur tarif.",
+        "L'assurance vie entière coûte plus cher que l'assurance temporaire parce qu'elle n'expire jamais et accumule une valeur de rachat garantie. Le plus simple est de comparer les illustrations de plusieurs assureurs. Nos courtiers le font gratuitement et vous montrent la prime, la valeur de rachat garantie et les dividendes projetés."
+      ]
+    },
+    {
+      "heading": "Assurance vie entière participante ou non participante",
+      "paragraphs": [
+        "Une police vie entière participante donne droit à des dividendes annuels selon les résultats de l'assureur. Les dividendes ne sont pas garantis, mais ils peuvent servir à acheter des bonifications libérées, à réduire les primes ou être versés en espèces.",
+        "Une police non participante n'offre pas de dividendes et affiche généralement une prime plus basse, avec des garanties fixées dès le départ. Nous comparons les deux types chez Manuvie, Desjardins, Foresters, iA Groupe financier, Empire Vie et d'autres assureurs."
+      ]
+    },
+    {
+      "heading": "Assurance vie entière à acceptation garantie et couverture après 60 ans",
+      "paragraphs": [
+        "Si votre santé ou votre âge compliquent l'obtention d'une police standard, les polices à acceptation garantie ou à souscription simplifiée peuvent vous approuver avec peu ou pas de questions de santé et sans examen médical. Les montants sont généralement plus bas et plusieurs polices prévoient un délai d'attente avant le versement intégral de la prestation en cas de décès non accidentel.",
+        "Beaucoup de Canadiens de plus de 60 ans choisissent la vie entière pour couvrir les frais finaux, laisser un héritage ou payer les impôts successoraux. Indiquez-nous votre âge et votre budget et nous vous dirons avec quels assureurs vous avez le plus de chances d'être admissible."
+      ]
+    }
+  ],
+  related: [
+    { label: "Universal life insurance", labelFr: "Assurance vie universelle", href: "/services/universal-life" },
+    { label: "Permanent life insurance", labelFr: "Assurance vie permanente", href: "/services/permanent-life" },
+    { label: "Term life insurance", labelFr: "Assurance vie temporaire", href: "/services/term-life" },
   ],
   bestFor: [
     "Those wanting guaranteed lifetime coverage",
@@ -129,6 +176,22 @@ const data = {
     { q: "How much does whole life insurance cost in Canada?", a: "Premiums depend on your age, health, smoking status, coverage amount and the insurer. Whole life costs more than term because it lasts your whole life and builds cash value. Request a free quote and we will compare rates across 20+ carriers." },
     { q: "Do I need a medical exam to get whole life insurance?", a: "It depends on the insurer, your age and the amount of coverage. Some policies are available with simplified underwriting and no medical exam. Our brokers can tell you which options you may qualify for." },
     { q: "Is the death benefit from whole life insurance taxable?", a: "In Canada, life insurance death benefits are generally paid to named beneficiaries tax-free. Your situation may differ, so confirm details with your broker and tax advisor." },
+    {
+      "q": "What is the difference between whole life and universal life insurance?",
+      "a": "Both are permanent. Whole life has level premiums, a guaranteed death benefit and guaranteed cash value, and participating policies may pay dividends. Universal life separates the cost of insurance from an investment account, so premiums and investments are flexible but growth is not guaranteed."
+    },
+    {
+      "q": "Can I get a whole life insurance quote online?",
+      "a": "Yes. Fill in the short form at the top of this page and a licensed broker will compare whole life quotes from 20+ Canadian insurers and follow up with you. There is no cost and no obligation."
+    },
+    {
+      "q": "What is guaranteed acceptance whole life insurance?",
+      "a": "It is a whole life policy that accepts applicants without a medical exam and with no or very few health questions. Coverage amounts are usually limited, premiums are higher for the coverage, and many policies have a waiting period for non-accidental death."
+    },
+    {
+      "q": "Who has the best whole life insurance in Canada?",
+      "a": "There is no single best insurer: the right policy depends on your age, health, budget and goals. Manulife, Desjardins, Foresters, iA Financial and Empire Life are among the carriers we compare. A broker can show you the guarantees, cash values and dividend history side by side."
+    }
   ],
   faqsFr: [
     { q: "Pourquoi l'assurance vie entière est-elle plus chère que l'assurance temporaire ?", a: "Les primes sont plus élevées parce que la couverture est permanente, que la valeur de rachat peut être garantie et que la police est conçue pour couvrir toute la vie." },
@@ -139,6 +202,22 @@ const data = {
     { q: "Combien coûte l'assurance vie entière au Canada ?", a: "Les primes dépendent de votre âge, de votre état de santé, de votre statut de fumeur, du montant de couverture et de l'assureur. Demandez une soumission gratuite et nous comparerons les tarifs de plus de 20 assureurs." },
     { q: "Ai-je besoin d'un examen médical pour l'assurance vie entière ?", a: "Cela dépend de l'assureur, de votre âge et du montant de couverture. Certaines polices sont offertes avec une souscription simplifiée, sans examen médical. Nos courtiers vous diront à quoi vous pourriez être admissible." },
     { q: "La prestation de décès d'une assurance vie entière est-elle imposable ?", a: "Au Canada, la prestation de décès d'une assurance vie est généralement versée aux bénéficiaires désignés en franchise d'impôt. Votre situation peut différer ; validez les détails avec votre courtier et votre fiscaliste." },
+    {
+      "q": "Quelle est la différence entre l'assurance vie entière et l'assurance vie universelle ?",
+      "a": "Les deux sont permanentes. La vie entière offre des primes fixes, une prestation de décès garantie et une valeur de rachat garantie, et les polices participantes peuvent verser des dividendes. La vie universelle sépare le coût de l'assurance d'un compte de placement : primes et placements sont flexibles, mais le rendement n'est pas garanti."
+    },
+    {
+      "q": "Puis-je obtenir une soumission d'assurance vie entière en ligne ?",
+      "a": "Oui. Remplissez le court formulaire en haut de cette page : un courtier agréé comparera les soumissions vie entière de plus de 20 assureurs canadiens et communiquera avec vous. C'est gratuit et sans engagement."
+    },
+    {
+      "q": "Qu'est-ce que l'assurance vie entière à acceptation garantie ?",
+      "a": "C'est une police vie entière qui accepte les demandeurs sans examen médical et avec peu ou pas de questions de santé. Les montants sont généralement limités, les primes sont plus élevées pour la couverture offerte et plusieurs polices comportent un délai d'attente en cas de décès non accidentel."
+    },
+    {
+      "q": "Quelle compagnie offre la meilleure assurance vie entière au Canada ?",
+      "a": "Il n'y a pas de meilleur assureur pour tous : la bonne police dépend de votre âge, de votre santé, de votre budget et de vos objectifs. Manuvie, Desjardins, Foresters, iA Groupe financier et Empire Vie font partie des assureurs que nous comparons."
+    }
   ],
 };
 

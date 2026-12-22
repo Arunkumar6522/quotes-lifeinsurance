@@ -12,9 +12,9 @@ import { serviceMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = serviceMetadata({
   slug: "permanent-life",
-  title: "Permanent Life Insurance Canada | Whole Life vs Universal Life Guide",
+  title: "Permanent Life Insurance Quotes Canada | Whole vs Universal",
   description:
-    "Compare permanent life insurance options in Canada: whole life vs universal life, guaranteed cash value, lifetime coverage explained. Independent AMF-licensed brokers compare Manulife, Desjardins, Foresters and 20+ carriers. Free quotes in Montreal and all of Canada.",
+    "Get permanent life insurance quotes in Canada. Compare whole life and universal life from 20+ insurers, with costs explained. Free broker advice.",
   keywords: [
     // Primary
     "permanent life insurance Canada", "permanent life insurance quotes Canada",
@@ -54,8 +54,8 @@ const data = {
   h1Fr: "Assurance vie permanente",
   h1b: "Get Your Free Quote",
   h1bFr: "Obtenez votre soumission gratuite",
-  heroSub: "Coverage that lasts your whole life, with cash value you can build and use. We compare whole life and universal life quotes from 20+ Canadian insurers. Our advice is always",
-  heroSubFr: "Une couverture qui dure toute votre vie, avec une valeur de rachat à accumuler. Nous comparons les soumissions vie entière et vie universelle de plus de 20 assureurs canadiens. Nos conseils sont toujours",
+  heroSub: "Permanent life insurance gives you coverage that lasts your whole life, with cash value you can build and use. We compare permanent life insurance quotes, whole life and universal life, from 20+ Canadian insurers. Our advice is always",
+  heroSubFr: "L'assurance vie permanente vous offre une couverture qui dure toute votre vie, avec une valeur de rachat à accumuler. Nous comparons les soumissions d'assurance vie permanente (vie entière et vie universelle) de plus de 20 assureurs canadiens. Nos conseils sont toujours",
   tagline: "Coverage that lasts your whole life, with cash value you can build and use.",
   taglineFr: "Une couverture qui dure toute votre vie, avec une valeur de rachat que vous pouvez accumuler et utiliser.",
   icon: "♾️",
@@ -89,6 +89,27 @@ const data = {
         "Our brokers compare permanent life insurance rates from Manulife, Desjardins, Foresters, iA Financial, Empire Life and other carriers, and recommend the mix that fits your budget. You can also ask us about no-medical-exam options. Advice and quotes are free.",
       ],
     },
+    {
+      "heading": "Benefits of permanent life insurance",
+      "paragraphs": [
+        "The main advantage of permanent life insurance is certainty: as long as the policy stays in force, your beneficiaries receive a death benefit, whenever you pass away. Premiums on whole life stay level, and many policies build cash value you can borrow against for emergencies, retirement income or business needs.",
+        "Permanent coverage can also help pay final expenses and estate taxes, fund a buy-sell agreement or leave a guaranteed inheritance. The trade-off is a higher premium than term, so the right amount of permanent coverage depends on your goals and budget."
+      ]
+    },
+    {
+      "heading": "How to buy permanent life insurance in Canada",
+      "paragraphs": [
+        "Start with your goal: lifetime protection and an inheritance, tax-sheltered investing, or covering final expenses. Then compare quotes and illustrations from several insurers, because premiums, guarantees and dividend histories differ. An independent broker can do this for you at no cost, since insurers pay the commission.",
+        "To get a permanent life insurance quote, fill in the form at the top of this page. A licensed advisor will compare whole life and universal life options, explain the medical underwriting requirements, and help you apply online or by phone."
+      ]
+    },
+    {
+      "heading": "Permanent life insurance for seniors and people over 60",
+      "paragraphs": [
+        "You can still buy permanent life insurance later in life. Premiums are higher with age, but many seniors use whole life to cover final expenses, taxes at death or to leave a legacy. Simplified-issue and guaranteed-acceptance policies are available if a medical exam is a concern, usually with lower maximum coverage.",
+        "Tell us your age, health and budget, and we will show the insurers and products you are most likely to qualify for."
+      ]
+    }
   ],
   sectionsFr: [
     {
@@ -105,6 +126,32 @@ const data = {
         "Nos courtiers comparent les tarifs de Manuvie, Desjardins, Foresters, iA Groupe financier, Empire Vie et d'autres assureurs, et recommandent la combinaison adaptée à votre budget. Les conseils et les soumissions sont gratuits.",
       ],
     },
+    {
+      "heading": "Les avantages de l'assurance vie permanente",
+      "paragraphs": [
+        "Le principal avantage de l'assurance vie permanente est la certitude : tant que la police demeure en vigueur, vos bénéficiaires reçoivent une prestation de décès, peu importe le moment du décès. Les primes de la vie entière restent fixes et plusieurs polices accumulent une valeur de rachat sur laquelle vous pouvez emprunter en cas d'urgence, pour un revenu de retraite ou des besoins d'entreprise.",
+        "La couverture permanente peut aussi aider à payer les frais finaux et les impôts successoraux, à financer une convention d'achat-vente ou à laisser un héritage garanti. En contrepartie, la prime est plus élevée qu'en assurance temporaire : le bon montant dépend de vos objectifs et de votre budget."
+      ]
+    },
+    {
+      "heading": "Comment acheter une assurance vie permanente au Canada",
+      "paragraphs": [
+        "Commencez par votre objectif : protection à vie et héritage, placement à l'abri de l'impôt ou frais finaux. Comparez ensuite les soumissions et illustrations de plusieurs assureurs, car les primes, les garanties et l'historique des dividendes diffèrent. Un courtier indépendant peut le faire gratuitement, puisque ce sont les assureurs qui le rémunèrent.",
+        "Pour obtenir une soumission d'assurance vie permanente, remplissez le formulaire en haut de cette page. Un conseiller agréé comparera les options vie entière et vie universelle, vous expliquera les exigences de souscription médicale et vous aidera à faire la demande en ligne ou par téléphone."
+      ]
+    },
+    {
+      "heading": "Assurance vie permanente pour les aînés et les 60 ans et plus",
+      "paragraphs": [
+        "Il est toujours possible d'acheter une assurance vie permanente plus tard dans la vie. Les primes augmentent avec l'âge, mais plusieurs aînés choisissent la vie entière pour couvrir les frais finaux et les impôts au décès ou pour laisser un héritage. Des polices à souscription simplifiée ou à acceptation garantie existent si l'examen médical pose problème, généralement avec une couverture maximale plus basse.",
+        "Indiquez-nous votre âge, votre état de santé et votre budget, et nous vous présenterons les assureurs et produits auxquels vous êtes le plus susceptible d'être admissible."
+      ]
+    }
+  ],
+  related: [
+    { label: "Whole life insurance", labelFr: "Assurance vie entière", href: "/services/whole-life" },
+    { label: "Universal life insurance", labelFr: "Assurance vie universelle", href: "/services/universal-life" },
+    { label: "Term life insurance", labelFr: "Assurance vie temporaire", href: "/services/term-life" },
   ],
   bestFor: [
     "Anyone who wants coverage that never expires",
@@ -128,6 +175,22 @@ const data = {
     { q: "Can I access the cash value of a permanent policy?", a: "Most policies allow you to borrow against the cash value or make withdrawals, subject to policy terms and possible tax consequences. We explain how it works for your policy before you buy." },
     { q: "Is the death benefit taxable?", a: "In Canada, life insurance death benefits are generally paid to named beneficiaries tax-free. Your situation may differ, so confirm details with your broker and tax advisor." },
     { q: "Can I get permanent life insurance without a medical exam?", a: "Some insurers offer simplified or guaranteed-acceptance permanent policies without a medical exam, usually with limits on coverage. Our brokers can tell you which options you may qualify for." },
+    {
+      "q": "How does permanent life insurance work?",
+      "a": "You pay premiums and the insurer guarantees a death benefit for your entire life as long as the policy stays in force. Part of each premium builds cash value you can borrow against. Whole life has fixed premiums and guarantees; universal life has flexible premiums and investment options."
+    },
+    {
+      "q": "What are the benefits of permanent life insurance?",
+      "a": "Lifetime coverage that does not expire, a death benefit generally paid tax-free to beneficiaries, cash value you can borrow against, and tools for estate planning, final expenses and business succession. The trade-off is a higher premium than term."
+    },
+    {
+      "q": "Where can I get a permanent life insurance quote?",
+      "a": "Use the form at the top of this page. A licensed broker will compare permanent life insurance quotes from 20+ Canadian insurers, including whole life and universal life, at no cost and with no obligation."
+    },
+    {
+      "q": "What is the difference between whole life and universal life insurance?",
+      "a": "Whole life has fixed premiums, guaranteed cash value and optional dividends. Universal life has flexible premiums and lets you choose how the cash account is invested, with more flexibility but also more investment risk."
+    }
   ],
   faqsFr: [
     { q: "Qu'est-ce que l'assurance vie permanente ?", a: "L'assurance vie permanente est conçue pour vous couvrir toute votre vie, plutôt que pour une durée déterminée. Elle verse une prestation de décès peu importe le moment du décès, tant que la police est maintenue en vigueur, et accumule généralement une valeur de rachat." },
@@ -137,6 +200,22 @@ const data = {
     { q: "Puis-je accéder à la valeur de rachat d'une police permanente ?", a: "La plupart des polices permettent d'emprunter sur la valeur de rachat ou d'effectuer des retraits, selon les modalités du contrat et d'éventuelles conséquences fiscales. Nous vous expliquons le fonctionnement avant l'achat." },
     { q: "La prestation de décès est-elle imposable ?", a: "Au Canada, la prestation de décès d'une assurance vie est généralement versée aux bénéficiaires désignés en franchise d'impôt. Votre situation peut différer ; validez les détails avec votre courtier et votre fiscaliste." },
     { q: "Puis-je obtenir une assurance vie permanente sans examen médical ?", a: "Certains assureurs offrent des polices permanentes à souscription simplifiée ou à acceptation garantie, sans examen médical, généralement avec des limites de couverture. Nos courtiers vous diront à quoi vous pourriez être admissible." },
+    {
+      "q": "Comment fonctionne l'assurance vie permanente ?",
+      "a": "Vous payez des primes et l'assureur garantit une prestation de décès pour toute votre vie tant que la police demeure en vigueur. Une partie de chaque prime accumule une valeur de rachat sur laquelle vous pouvez emprunter. La vie entière offre des primes fixes et des garanties ; la vie universelle offre des primes flexibles et des options de placement."
+    },
+    {
+      "q": "Quels sont les avantages de l'assurance vie permanente ?",
+      "a": "Une couverture à vie qui n'expire pas, une prestation de décès généralement versée en franchise d'impôt aux bénéficiaires, une valeur de rachat sur laquelle emprunter, et des outils pour la planification successorale, les frais finaux et la relève d'entreprise. En contrepartie, la prime est plus élevée qu'en assurance temporaire."
+    },
+    {
+      "q": "Où puis-je obtenir une soumission d'assurance vie permanente ?",
+      "a": "Utilisez le formulaire en haut de cette page. Un courtier agréé comparera les soumissions d'assurance vie permanente (vie entière et vie universelle) de plus de 20 assureurs canadiens, gratuitement et sans engagement."
+    },
+    {
+      "q": "Quelle est la différence entre la vie entière et la vie universelle ?",
+      "a": "La vie entière offre des primes fixes, une valeur de rachat garantie et des dividendes en option. La vie universelle offre des primes flexibles et vous laisse choisir les placements du compte, avec plus de flexibilité, mais aussi plus de risque de placement."
+    }
   ],
 };
 
