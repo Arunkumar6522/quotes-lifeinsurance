@@ -94,6 +94,9 @@ const STEPS: Step[] = [
   { id: "otp", kind: "otp", title: ["Enter your verification code", "Entrez votre code de vérification"] },
 ];
 
+/** Type digits only; dashes are added as you go → YYYY-MM-DD. */
+const maskDob = (v: string) => { const d = digits(v).slice(0, 8); return d.length > 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d; };
+const validDate = (v: string) => { const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return false; const d = new Date(+m[1], +m[2] - 1, +m[3]); return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]; };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const digits = (s: string) => s.replace(/\D/g, "");
 // Countries for the phone step: [ISO code, name, dial code]. Canada first (default), then US, then A–Z.
@@ -153,6 +156,12 @@ export default function StepLeadForm({
   const [err, setErr] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
+  const calRef = useRef<HTMLInputElement>(null);
+  const openCalendar = () => {
+    const el = calRef.current; if (!el) return;
+    el.value = validDate(f.dob) ? f.dob : "2000-01-01";
+    try { el.showPicker(); } catch { el.focus(); el.click(); }
+  };
 
   const step = STEPS[i];
   const today = new Date();
@@ -196,7 +205,7 @@ export default function StepLeadForm({
     e.preventDefault();
     if (step.kind === "name") return next();
     if (step.kind === "dob") {
-      if (!f.dob || f.dob > maxDob || f.dob < "1900-01-01") { setErr(msg.dob); return; }
+      if (!validDate(f.dob) || f.dob > maxDob || f.dob < "1900-01-01") { setErr(msg.dob); return; }
       return next();
     }
     if (step.kind === "phone") return void sendCode();
@@ -259,7 +268,16 @@ export default function StepLeadForm({
           )}
           {step.kind === "dob" && (
             <label className="slf-label">{fr ? "Date de naissance" : "Date of birth"}
-              <input required type="date" autoComplete="bday" min="1900-01-01" max={maxDob} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} />
+              <div className="slf-dob">
+                <input required inputMode="numeric" autoComplete="bday" placeholder={fr ? "AAAA-MM-JJ" : "YYYY-MM-DD"} maxLength={10} value={f.dob}
+                  onChange={(e) => setF({ ...f, dob: maskDob(e.target.value) })} />
+                <button type="button" className="slf-cal" aria-label={fr ? "Ouvrir le calendrier" : "Open calendar"} onClick={openCalendar}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                </button>
+                {/* Hidden native picker: opens on the typed date, or on January 2000 when empty */}
+                <input ref={calRef} type="date" tabIndex={-1} aria-hidden="true" className="slf-cal-native" min="1900-01-01" max={maxDob}
+                  onChange={(e) => e.target.value && setF({ ...f, dob: e.target.value })} />
+              </div>
             </label>
           )}
           {step.kind === "phone" && (
@@ -326,6 +344,12 @@ export default function StepLeadForm({
         .slf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
         .slf-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151; }
         .slf-label input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; }
+        .slf-dob { position: relative; display: flex; gap: 8px; }
+        .slf-dob input:not(.slf-cal-native) { flex: 1; min-width: 0; }
+        .slf-cal { flex: 0 0 52px; min-height: 52px; border: 1.5px solid #cfd6dc; border-radius: 6px; background: #fff; color: var(--green); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .slf-cal:hover { background: #eef8f2; }
+        .slf-cal:focus-visible { outline: 3px solid #0f1623; outline-offset: 2px; }
+        .slf-cal-native { position: absolute; right: 0; bottom: 0; width: 52px !important; min-height: 0 !important; height: 1px; opacity: 0; pointer-events: none; padding: 0 !important; border: 0 !important; }
         .slf-phone { display: flex; gap: 8px; align-items: stretch; }
         .slf-phone select { flex: 0 0 74px; min-height: 52px; width: 74px; padding: 0 4px; border: 1.5px solid #cfd6dc; border-radius: 6px; font-size: 20px; background: #fff; color: #0f1623; cursor: pointer; }
         .slf-phone select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
