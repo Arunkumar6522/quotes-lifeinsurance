@@ -1,0 +1,141 @@
+/**
+ * Cloudflare Pages Function — POST /api/ghl-lead
+ *
+ * Receives a lead from the built-in step form and creates/updates the contact in GoHighLevel (LeadConnector API v2).
+ * The GoHighLevel key stays server-side — it is NEVER sent to the browser.
+ *
+ * Environment variables (Cloudflare Pages → Settings → Environment variables → set as *Secret*):
+ *   GHL_API_KEY            Private Integration token (Bearer)                    [required]
+ *   GHL_LOCATION_ID        Sub-account / location ID                              [required]
+ *   GHL_PIPELINE_ID        Optional — also create an opportunity in this pipeline
+ *   GHL_PIPELINE_STAGE_ID  Optional — stage for the new opportunity (needed with GHL_PIPELINE_ID)
+ *
+ * Contact fields used: firstName, lastName, phone, dateOfBirth, source, tags. The quiz answers are saved as tags and
+ * as a Note, so no custom fields have to be set up in GoHighLevel.
+ */
+const GHL = "https://services.leadconnectorhq.com";
+const ALLOWED_ORIGIN = /^(https:\/\/((www\.)?quotes-lifeinsurance\.com|[a-z0-9-]+\.pages\.dev)|http:\/\/localhost:\d+)$/;
+
+const LABELS = {
+  insuranceType: { term: "Term life", whole: "Whole life", universal: "Universal life", "guaranteed-no-medical": "Guaranteed / non-medical", mortgage: "Mortgage life", senior: "Senior life" },
+  coverage: { recommendation: "Wants a professional recommendation", "50-100k": "$50,000 – $100,000", "100-250k": "$100,000 – $250,000", "250-500k": "$250,000 – $500,000", "500-750k": "$500,000 – $750,000", "750k-1m": "$750,000 – $1,000,000", "over-1m": "Over $1,000,000" },
+  smoker: { smoker: "Smoker", "non-smoker": "Non-smoker" },
+};
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+const clean = (v, max = 80) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("Origin");
+  if (origin && !ALLOWED_ORIGIN.test(origin)) return json({ success: false, error: "Forbidden" }, 403);
+
+  if (!env.GHL_API_KEY || !env.GHL_LOCATION_ID) {
+    console.error("[ghl-lead] GHL_API_KEY / GHL_LOCATION_ID not configured");
+    return json({ success: false, error: "Not configured" }, 500);
+  }
+
+  let b;
+  try {
+    const text = await request.text();
+    if (text.length > 4000) return json({ success: false, error: "Payload too large" }, 413);
+    b = JSON.parse(text);
+  } catch {
+    return json({ success: false, error: "Invalid JSON" }, 400);
+  }
+
+  // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing.
+  if (clean(b.company)) return json({ success: true });
+
+  const firstName = clean(b.firstName, 60);
+  const lastName = clean(b.lastName, 60);
+  const phone = clean(b.phone, 16);
+  const dob = clean(b.dob, 10);
+  if (!firstName || !lastName) return json({ success: false, error: "Name is required" }, 400);
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json({ success: false, error: "A valid phone number is required" }, 400);
+  const dobOk = /^\d{4}-\d{2}-\d{2}$/.test(dob);
+
+  const carrier = clean(b.carrier, 30) || "website";
+  const lang = b.language === "fr" ? "fr" : "en";
+  const answers = {
+    insuranceType: clean(b.insuranceType, 30),
+    province: clean(b.province, 3),
+    smoker: clean(b.smoker, 12),
+    term: clean(b.term, 3),
+    coverage: clean(b.coverage, 12),
+  };
+
+  const tags = [
+    "website-lead", `form:${carrier}`, `lang:${lang}`,
+    answers.insuranceType && `type:${answers.insuranceType}`,
+    answers.province && `province:${answers.province}`,
+    answers.smoker && answers.smoker,
+    answers.term && `term:${answers.term}y`,
+    answers.coverage && `coverage:${answers.coverage}`,
+    b.phoneVerified === "true" && "phone-verified",
+  ].filter(Boolean);
+
+  const headers = {
+    Authorization: `Bearer ${env.GHL_API_KEY}`,
+    Version: "2021-07-28",
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+  const call = (path, body) => fetch(`${GHL}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+
+  const contact = {
+    locationId: env.GHL_LOCATION_ID,
+    firstName, lastName, phone,
+    source: `quotes-lifeinsurance.com – ${carrier} form`,
+    tags,
+  };
+
+  try {
+    // 1) Upsert contact (dedupes on phone). If GHL rejects the date format, retry without it — never lose the lead.
+    let res = await call("/contacts/upsert", dobOk ? { ...contact, dateOfBirth: dob } : contact);
+    if (!res.ok && dobOk && res.status >= 400 && res.status < 500) res = await call("/contacts/upsert", contact);
+    if (!res.ok) {
+      console.error("[ghl-lead] upsert failed", res.status, (await res.text()).slice(0, 300));
+      return json({ success: false, error: "Could not save lead" }, 502);
+    }
+    const data = await res.json();
+    const contactId = data?.contact?.id;
+
+    // 2) Note with the full quiz answers, 3) optional opportunity. Best-effort: the contact already exists, so a failure
+    //    here is logged but never fails the visitor's submission. Awaited so the Worker isn't cut off after responding.
+    if (contactId) {
+      const lines = [
+        `New ${carrier} quote request (website form, ${lang.toUpperCase()})`,
+        `Insurance type: ${LABELS.insuranceType[answers.insuranceType] || answers.insuranceType || "—"}`,
+        `Province: ${answers.province || "—"}`,
+        `Smoker status: ${LABELS.smoker[answers.smoker] || answers.smoker || "—"}`,
+        `Coverage length: ${answers.term ? `${answers.term} years` : "—"}`,
+        `Coverage amount: ${LABELS.coverage[answers.coverage] || answers.coverage || "—"}`,
+        `Date of birth: ${dobOk ? dob : "—"}`,
+        `Phone verified by SMS code: ${b.phoneVerified === "true" ? "yes" : "no"}`,
+        `Page: ${clean(b.page, 200) || "—"}`,
+      ];
+      const extras = [["note", call(`/contacts/${contactId}/notes`, { body: lines.join("\n") })]];
+      if (env.GHL_PIPELINE_ID && env.GHL_PIPELINE_STAGE_ID) {
+        extras.push(["opportunity", call("/opportunities/", {
+          pipelineId: env.GHL_PIPELINE_ID, locationId: env.GHL_LOCATION_ID, name: `${firstName} ${lastName} — ${carrier}`,
+          pipelineStageId: env.GHL_PIPELINE_STAGE_ID, status: "open", contactId, source: contact.source,
+        })]);
+      }
+      const results = await Promise.allSettled(extras.map(([, p]) => p));
+      for (let i = 0; i < results.length; i++) {
+        const r = results[i];
+        if (r.status === "rejected") console.error(`[ghl-lead] ${extras[i][0]} error`, String(r.reason));
+        else if (!r.value.ok) console.error(`[ghl-lead] ${extras[i][0]} failed`, r.value.status, (await r.value.text()).slice(0, 200));
+      }
+    }
+    return json({ success: true });
+  } catch (err) {
+    console.error("[ghl-lead] error", String(err));
+    return json({ success: false, error: "Server error" }, 500);
+  }
+}
+
+// Anything but POST
+export const onRequest = () => json({ success: false, error: "Method not allowed" }, 405);

@@ -14,9 +14,9 @@ import { carrierFaqs } from "@/lib/carrierFaqs";
 import { CanadaLifeIntroSection, CanadaLifeAdvisorsSection, CanadaLifeInfoSection } from "./ClientSections";
 
 export const metadata: Metadata = {
-  title: "Canada Life Insurance Quotes | Compare & Save",
+  title: "Canada Life Life Insurance Quotes | Compare & Save",
   description:
-    "Compare Canada Life insurance quotes with 20+ Canadian carriers: term, whole life and universal life. Free advice from AMF-licensed brokers.",
+    "Compare Canada Life life insurance quotes with 20+ Canadian carriers: term, whole life and universal life. Free advice from AMF-licensed brokers.",
   keywords:
     "Canada Life insurance, Canada Life insurance quote, Canada Life life insurance Canada, Canada Life term life insurance, Canada Life whole life insurance, Canada Life universal life insurance, Canada Life critical illness insurance, Canada Life insurance broker, Canada Life insurance Montreal, Canada Life insurance Quebec, compare Canada Life insurance, assurance vie Canada Vie, soumission Canada Vie, courtier Canada Vie Montréal",
   alternates: { canonical: "https://quotes-lifeinsurance.com/canada-life-insurance-quote/" },
@@ -40,9 +40,9 @@ export default function CanadaLifePage() {
       <main>
         {/* 1. Hero with ivari logo */}
         <HeroSection
-          overrideH1a="Canada Life Insurance"
+          overrideH1a={"Canada Life\nLife Insurance"}
           overrideH1b="Get Your Free Quote"
-          overrideSub="Canada Life has been protecting Canadian families since 1847, with term, whole life, universal life, critical illness and disability coverage. We compare Canada Life with 20+ carriers to find your best fit. Our advice is always"
+          overrideSub="Looking for Canada Life life insurance? Canada Life has been protecting Canadian families since 1847, with term, whole life, universal life, critical illness and disability coverage. We compare Canada Life with 20+ carriers to find your best fit. Our advice is always"
           overrideH1aFr="Assurance vie Canada Vie"
           overrideH1bFr="Obtenez votre soumission gratuite"
           overrideSubFr="Canada Vie protège les familles canadiennes depuis 1847, avec l'assurance temporaire, vie entière, vie universelle, maladies graves et invalidité. Nous comparons Canada Vie à plus de 20 assureurs canadiens. Nos conseils sont toujours"

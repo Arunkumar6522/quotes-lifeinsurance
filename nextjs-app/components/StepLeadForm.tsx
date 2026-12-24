@@ -1,0 +1,348 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLang } from "@/lib/i18n";
+import { submitLead } from "@/lib/leadSubmit";
+import { OTP_DEV_MOCK, sendOtp, verifyOtp } from "@/lib/otp";
+
+/**
+ * Built-in multi-step lead form (replaces the LeadCapture embed on pages that opt in).
+ * Flow: type → province → smoker → term → coverage → name → date of birth → phone → SMS code → submit.
+ */
+type Bi = [string, string]; // [en, fr]
+type Opt = { value: string; label: Bi; icon?: React.ReactNode };
+type Kind = "choice" | "radio" | "name" | "dob" | "phone" | "otp";
+type Step = { id: string; kind: Kind; title: Bi; sub?: Bi; options?: Opt[]; grid?: boolean };
+
+const Icon = ({ children }: { children: React.ReactNode }) => (
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const TypeIcons: Record<string, React.ReactNode> = {
+  term: <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>,
+  whole: <Icon><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" /></Icon>,
+  universal: <Icon><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /><path d="M13 9l3-3 3 3" /></Icon>,
+  "guaranteed-no-medical": <Icon><path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5L15.5 10" /></Icon>,
+  mortgage: <Icon><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></Icon>,
+  senior: <Icon><circle cx="9" cy="5" r="2" /><path d="M9 8v6l-2 7M9 14l3 7M9 10h4l3 3v8" /></Icon>,
+};
+const NonSmokerIcon = (
+  <Icon><path d="M3 15h13v3H3z" /><path d="M19 15v3M22 15v3" /><path d="M4 4l16 16" /></Icon>
+);
+const SmokerIcon = (
+  <Icon><path d="M3 16h13v3H3z" /><path d="M19 16v3M22 16v3" /><path d="M16 4c2 1.5-1 3 1 5M20 3c2 1.5-1 3 1 5" /></Icon>
+);
+
+const STEPS: Step[] = [
+  {
+    id: "insuranceType", kind: "choice",
+    title: ["What type of life insurance are you looking for?", "Quel type d'assurance vie recherchez-vous ?"],
+    sub: ["Find the right insurance solutions that fit your needs. Get expert advice and quotes from a licensed professional", "Trouvez les solutions d'assurance qui répondent à vos besoins. Obtenez des conseils d'experts et des soumissions d'un professionnel agréé"],
+    options: [
+      { value: "term", label: ["Term Life Insurance", "Assurance vie temporaire"], icon: TypeIcons["term"] },
+      { value: "whole", label: ["Whole Life Insurance", "Assurance vie entière"], icon: TypeIcons["whole"] },
+      { value: "universal", label: ["Universal Life Insurance", "Assurance vie universelle"], icon: TypeIcons["universal"] },
+      { value: "guaranteed-no-medical", label: ["Guaranteed / Non-Medical Life", "Assurance vie garantie / sans examen médical"], icon: TypeIcons["guaranteed-no-medical"] },
+      { value: "mortgage", label: ["Mortgage Life Insurance", "Assurance vie hypothécaire"], icon: TypeIcons["mortgage"] },
+      { value: "senior", label: ["Senior Life Insurance", "Assurance vie pour aînés"], icon: TypeIcons["senior"] },
+    ],
+  },
+  {
+    id: "province", kind: "radio",
+    title: ["What province do you live in?", "Dans quelle province habitez-vous ?"],
+    options: [
+      ["ON", "Ontario", "Ontario"], ["AB", "Alberta", "Alberta"], ["BC", "British Columbia", "Colombie-Britannique"], ["QC", "Quebec", "Québec"],
+      ["NU", "Nunavut", "Nunavut"], ["NT", "Northwest Territories", "Territoires du Nord-Ouest"], ["SK", "Saskatchewan", "Saskatchewan"], ["YT", "Yukon", "Yukon"],
+      ["PE", "Prince Edward Island", "Île-du-Prince-Édouard"], ["NS", "Nova Scotia", "Nouvelle-Écosse"], ["MB", "Manitoba", "Manitoba"],
+      ["NL", "Newfoundland and Labrador", "Terre-Neuve-et-Labrador"], ["NB", "New Brunswick", "Nouveau-Brunswick"],
+    ].map(([value, en, fr]) => ({ value, label: [en, fr] as Bi })),
+  },
+  {
+    id: "smoker", kind: "choice", grid: true,
+    title: ["Are you a smoker or non-smoker?", "Êtes-vous fumeur ou non-fumeur ?"],
+    options: [
+      { value: "non-smoker", label: ["Non-smoker", "Non-fumeur"], icon: NonSmokerIcon },
+      { value: "smoker", label: ["Smoker", "Fumeur"], icon: SmokerIcon },
+    ],
+  },
+  {
+    id: "term", kind: "choice",
+    title: ["How long do you want life insurance for?", "Pendant combien de temps voulez-vous une assurance vie ?"],
+    options: [
+      { value: "10", label: ["Up to 10 years", "Jusqu'à 10 ans"] },
+      { value: "15", label: ["Up to 15 years", "Jusqu'à 15 ans"] },
+      { value: "20", label: ["20 years", "20 ans"] },
+      { value: "25", label: ["25 years", "25 ans"] },
+      { value: "30", label: ["30 years", "30 ans"] },
+    ],
+  },
+  {
+    id: "coverage", kind: "choice",
+    title: ["How much life insurance coverage are you looking for?", "Quel montant de couverture d'assurance vie recherchez-vous ?"],
+    options: [
+      { value: "recommendation", label: ["I'd like a professional recommendation", "Je souhaite une recommandation professionnelle"] },
+      { value: "50-100k", label: ["$50,000 – $100,000", "50 000 $ – 100 000 $"] },
+      { value: "100-250k", label: ["$100,000 – $250,000", "100 000 $ – 250 000 $"] },
+      { value: "250-500k", label: ["$250,000 – $500,000", "250 000 $ – 500 000 $"] },
+      { value: "500-750k", label: ["$500,000 – $750,000", "500 000 $ – 750 000 $"] },
+      { value: "750k-1m", label: ["$750,000 – $1,000,000", "750 000 $ – 1 000 000 $"] },
+      { value: "over-1m", label: ["Over $1,000,000", "Plus de 1 000 000 $"] },
+    ],
+  },
+  { id: "name", kind: "name", title: ["What's your name?", "Quel est votre nom ?"] },
+  { id: "dob", kind: "dob", title: ["What's your date of birth?", "Quelle est votre date de naissance ?"], sub: ["Your age helps us find accurate rates.", "Votre âge nous aide à trouver des tarifs précis."] },
+  { id: "phone", kind: "phone", title: ["What's your phone number?", "Quel est votre numéro de téléphone ?"], sub: ["We'll text you a 6-digit code to verify it.", "Nous vous enverrons un code à 6 chiffres par texto pour le vérifier."] },
+  { id: "otp", kind: "otp", title: ["Enter your verification code", "Entrez votre code de vérification"] },
+];
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const digits = (s: string) => s.replace(/\D/g, "");
+// Countries for the phone step: [ISO code, name, dial code]. Canada first (default), then US, then A–Z.
+const COUNTRIES: [string, string, string][] = [
+  ["CA", "Canada", "1"], ["US", "United States", "1"], ["AU", "Australia", "61"], ["AT", "Austria", "43"], ["BD", "Bangladesh", "880"],
+  ["BE", "Belgium", "32"], ["BR", "Brazil", "55"], ["CN", "China", "86"], ["CO", "Colombia", "57"], ["DK", "Denmark", "45"],
+  ["EG", "Egypt", "20"], ["FI", "Finland", "358"], ["FR", "France", "33"], ["DE", "Germany", "49"], ["GH", "Ghana", "233"],
+  ["GR", "Greece", "30"], ["HK", "Hong Kong", "852"], ["HT", "Haiti", "509"], ["IN", "India", "91"], ["ID", "Indonesia", "62"],
+  ["IE", "Ireland", "353"], ["IL", "Israel", "972"], ["IT", "Italy", "39"], ["JM", "Jamaica", "1876"], ["JP", "Japan", "81"],
+  ["KE", "Kenya", "254"], ["LB", "Lebanon", "961"], ["MY", "Malaysia", "60"], ["MX", "Mexico", "52"], ["MA", "Morocco", "212"],
+  ["NL", "Netherlands", "31"], ["NZ", "New Zealand", "64"], ["NG", "Nigeria", "234"], ["NO", "Norway", "47"], ["PK", "Pakistan", "92"],
+  ["PE", "Peru", "51"], ["PH", "Philippines", "63"], ["PL", "Poland", "48"], ["PT", "Portugal", "351"], ["QA", "Qatar", "974"],
+  ["RO", "Romania", "40"], ["RU", "Russia", "7"], ["SA", "Saudi Arabia", "966"], ["SG", "Singapore", "65"], ["ZA", "South Africa", "27"],
+  ["KR", "South Korea", "82"], ["ES", "Spain", "34"], ["LK", "Sri Lanka", "94"], ["SE", "Sweden", "46"], ["CH", "Switzerland", "41"],
+  ["TW", "Taiwan", "886"], ["TH", "Thailand", "66"], ["TN", "Tunisia", "216"], ["TR", "Türkiye", "90"], ["UA", "Ukraine", "380"],
+  ["AE", "United Arab Emirates", "971"], ["GB", "United Kingdom", "44"], ["VN", "Vietnam", "84"],
+];
+const flag = (c: string) => String.fromCodePoint(...[...c].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+const dialOf = (c: string) => COUNTRIES.find((x) => x[0] === c)?.[2] ?? "1";
+
+/** Build an E.164 number from the chosen country + what was typed. A typed "+" number is taken as already international. Returns "" if invalid. */
+const toE164 = (country: string, input: string) => {
+  const raw = input.trim();
+  const d = digits(raw);
+  if (!d) return "";
+  let e164: string;
+  if (raw.startsWith("+")) e164 = `+${d}`;
+  else {
+    const dial = dialOf(country);
+    if (dial === "1") e164 = d.length === 10 ? `+1${d}` : d.length === 11 && d[0] === "1" ? `+${d}` : "";
+    else e164 = `+${dial}${d.replace(/^0+/, "")}`;
+  }
+  return /^\+[1-9]\d{7,14}$/.test(e164) ? e164 : "";
+};
+const pretty = (e: string) => {
+  const m = e.match(/^\+1(\d{3})(\d{3})(\d{4})$/);
+  return m ? `+1 (${m[1]}) ${m[2]}-${m[3]}` : e;
+};
+
+export default function StepLeadForm({
+  action, carrier, requestsThisMonth,
+}: {
+  action: string; // endpoint action name, e.g. "submitIvariLead"
+  carrier: string;
+  requestsThisMonth?: number; // only shown when a REAL number is supplied
+}) {
+  const { lang } = useLang();
+  const router = useRouter();
+  const fr = lang === "fr";
+  const tx = (b: Bi) => b[fr ? 1 : 0];
+
+  const [i, setI] = useState(0);
+  const [ans, setAns] = useState<Record<string, string>>({});
+  const [f, setF] = useState({ firstName: "", lastName: "", dob: "", phone: "", code: "", company: "" });
+  const [country, setCountry] = useState("CA");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const head = useRef<HTMLHeadingElement>(null);
+
+  const step = STEPS[i];
+  const today = new Date();
+  const maxDob = iso(new Date(today.getFullYear() - 18, today.getMonth(), today.getDate()));
+
+  useEffect(() => { if (i > 0) head.current?.focus(); }, [i]);
+  useEffect(() => { if (cooldown <= 0) return; const t = setTimeout(() => setCooldown((c) => c - 1), 1000); return () => clearTimeout(t); }, [cooldown]);
+
+  const next = () => { setErr(""); setI((n) => Math.min(n + 1, STEPS.length - 1)); };
+  const back = () => { setErr(""); setI((n) => Math.max(n - 1, 0)); };
+  const choose = (id: string, v: string) => { setAns((a) => ({ ...a, [id]: v })); next(); };
+
+  const msg = {
+    generic: fr ? "Un problème est survenu. Veuillez réessayer ou nous appeler au +1-514-662-0403." : "Something went wrong. Please try again or call us at +1-514-662-0403.",
+    dob: fr ? "Entrez une date de naissance valide (18 ans ou plus)." : "Enter a valid date of birth (age 18 or older).",
+    phone: fr ? "Entrez un numéro de téléphone valide pour le pays choisi." : "Enter a valid phone number for the selected country.",
+    code: fr ? "Code invalide. Vérifiez le code et réessayez." : "That code isn't right. Check it and try again.",
+  };
+
+  async function sendCode() {
+    const phone = toE164(country, f.phone);
+    if (!phone) { setErr(msg.phone); return; }
+    setBusy(true); setErr("");
+    try { await sendOtp(phone); setCooldown(30); setF((x) => ({ ...x, code: "" })); next(); }
+    catch { setErr(msg.generic); }
+    finally { setBusy(false); }
+  }
+
+  async function verifyAndSubmit() {
+    const phone = toE164(country, f.phone);
+    setBusy(true); setErr("");
+    try { await verifyOtp(phone, f.code); }
+    catch { setErr(msg.code); setBusy(false); return; }
+    try {
+      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: "true", carrier, language: lang, company: f.company });
+      router.push("/thank-you/");
+    } catch { setErr(msg.generic); setBusy(false); }
+  }
+
+  const onForm = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step.kind === "name") return next();
+    if (step.kind === "dob") {
+      if (!f.dob || f.dob > maxDob || f.dob < "1900-01-01") { setErr(msg.dob); return; }
+      return next();
+    }
+    if (step.kind === "phone") return void sendCode();
+    if (step.kind === "otp") { if (digits(f.code).length !== 6) { setErr(msg.code); return; } return void verifyAndSubmit(); }
+  };
+
+  const showOpts = step.kind === "choice" || step.kind === "radio";
+
+  return (
+    <div className="slf">
+      {(() => {
+        const pct = Math.round(((i + 1) / STEPS.length) * 100);
+        return (
+          <>
+            <div className="slf-pct"><span aria-hidden="true" /><strong>{pct}%</strong></div>
+            <div className="slf-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={fr ? "Progression" : "Progress"}>
+              <span style={{ width: `${pct}%` }} />
+            </div>
+          </>
+        );
+      })()}
+
+      <h2 className="slf-title" ref={head} tabIndex={-1}>{tx(step.title)}</h2>
+      {step.sub && <p className="slf-sub">{tx(step.sub)}</p>}
+
+      {showOpts && (
+        <div className={`slf-options${step.grid ? " is-grid" : ""}`} role={step.kind === "radio" ? "radiogroup" : "group"} aria-label={tx(step.title)}>
+          {step.options!.map((o) => (
+            <button
+              key={o.value} type="button"
+              className={`slf-opt${ans[step.id] === o.value ? " is-selected" : ""}${o.icon ? " has-icon" : ""}`}
+              role={step.kind === "radio" ? "radio" : undefined}
+              aria-checked={step.kind === "radio" ? ans[step.id] === o.value : undefined}
+              onClick={() => choose(step.id, o.value)}
+            >
+              {step.kind === "radio" && <span className="slf-radio" aria-hidden="true" />}
+              {o.icon}
+              <span>{tx(o.label)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {i === 0 && typeof requestsThisMonth === "number" && (
+        <p className="slf-proof">{fr ? `${requestsThisMonth.toLocaleString("fr-CA")} personnes ont demandé une soumission ce mois-ci !` : `${requestsThisMonth.toLocaleString("en-CA")} people requested a quote this month!`}</p>
+      )}
+
+      {!showOpts && (
+        <form onSubmit={onForm} className="slf-form">
+          {step.kind === "name" && (
+            <>
+              {/* Honeypot: hidden from people, bots fill it in */}
+              <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
+              <label className="slf-label">{fr ? "Prénom" : "First name"}
+                <input required autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
+              </label>
+              <label className="slf-label">{fr ? "Nom" : "Last name"}
+                <input required autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
+              </label>
+            </>
+          )}
+          {step.kind === "dob" && (
+            <label className="slf-label">{fr ? "Date de naissance" : "Date of birth"}
+              <input required type="date" autoComplete="bday" min="1900-01-01" max={maxDob} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} />
+            </label>
+          )}
+          {step.kind === "phone" && (
+            <label className="slf-label">{fr ? "Téléphone" : "Phone number"}
+              <div className="slf-phone">
+                <select aria-label={fr ? "Pays" : "Country"} value={country} onChange={(e) => setCountry(e.target.value)}>
+                  {COUNTRIES.map(([c, n, d]) => <option key={c} value={c}>{flag(c)} {n} (+{d})</option>)}
+                </select>
+                <span className="slf-dial" aria-hidden="true">+{dialOf(country)}</span>
+                <input required type="tel" inputMode="tel" autoComplete="tel-national" placeholder={dialOf(country) === "1" ? "(514) 555-0123" : ""} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+              </div>
+            </label>
+          )}
+          {step.kind === "otp" && (
+            <>
+              <p className="slf-sub">{fr ? `Code envoyé au ${pretty(toE164(country, f.phone))}.` : `Code sent to ${pretty(toE164(country, f.phone))}.`}</p>
+              {OTP_DEV_MOCK && <p className="slf-dev">DEV MODE: no SMS is sent. Use code 123456.</p>}
+              <label className="slf-label">{fr ? "Code à 6 chiffres" : "6-digit code"}
+                <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" className="slf-code" value={f.code} onChange={(e) => setF({ ...f, code: digits(e.target.value) })} />
+              </label>
+              <button type="button" className="slf-link" disabled={cooldown > 0 || busy} onClick={() => void sendCode()}>
+                {cooldown > 0 ? (fr ? `Renvoyer le code dans ${cooldown} s` : `Resend code in ${cooldown}s`) : fr ? "Renvoyer le code" : "Resend code"}
+              </button>
+            </>
+          )}
+          {err && <p className="slf-error" role="alert">{err}</p>}
+          <button type="submit" className="slf-submit" disabled={busy}>
+            {busy ? (fr ? "Veuillez patienter…" : "Please wait…")
+              : step.kind === "phone" ? (fr ? "Envoyer le code" : "Send code")
+              : step.kind === "otp" ? (fr ? "Vérifier et obtenir ma soumission" : "Verify & Get My Free Quote")
+              : fr ? "Continuer" : "Continue"}
+          </button>
+          {step.kind === "phone" && (
+            <p className="slf-legal">{fr ? "En continuant, vous acceptez de recevoir un texto de vérification et d'être contacté par un conseiller agréé au sujet de votre soumission. Des frais de messagerie peuvent s'appliquer." : "By continuing, you agree to receive a verification text and to be contacted by a licensed advisor about your quote. Message and data rates may apply."}</p>
+          )}
+        </form>
+      )}
+
+      {i > 0 && (
+        <button type="button" className="slf-back" onClick={back} disabled={busy}>← {fr ? "Retour" : "Back"}</button>
+      )}
+
+      <style>{`
+        .slf { background: #fff; border-radius: 16px; padding: 28px 22px 24px; min-height: 680px; box-shadow: 0 4px 24px rgba(0,0,0,0.07); font-family: var(--font-nunito), system-ui, sans-serif; line-height: 1.4; }
+        .slf-pct { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #6b7280; margin-bottom: 6px; line-height: 1.2; }
+        .slf-pct strong { color: var(--green); font-size: 14px; font-weight: 800; }
+        .slf-progress { height: 6px; background: #e8ecef; border-radius: 6px; margin-bottom: 26px; overflow: hidden; }
+        .slf-progress span { display: block; height: 100%; background: var(--green); border-radius: 6px; transition: width 0.25s ease; }
+        .slf-title { font-size: clamp(1.3rem, 3.6vw, 1.7rem); font-weight: 800; color: #0f1623; text-align: center; margin: 0 0 10px; outline: none; }
+        .slf-sub { font-size: 14px; color: #4b5563; text-align: center; margin: 0 auto 20px; max-width: 420px; }
+        .slf-options { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+        .slf-options.is-grid { flex-direction: row; }
+        .slf-options.is-grid .slf-opt { flex: 1; flex-direction: column; min-height: 120px; gap: 8px; }
+        .slf-opt { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 12px 16px; background: #fafaf8; border: 1.5px solid var(--green); border-radius: 6px; font: inherit; font-size: 15px; font-weight: 800; color: #0f1623; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: background 0.15s, transform 0.1s; }
+        .slf-opt.has-icon svg { color: var(--green); flex-shrink: 0; }
+        .slf-opt:hover { background: #eef8f2; }
+        .slf-opt:active { transform: scale(0.99); }
+        .slf-opt.is-selected { background: #e3f4ea; }
+        .slf-opt:focus-visible, .slf-submit:focus-visible, .slf-back:focus-visible, .slf-link:focus-visible { outline: 3px solid #0f1623; outline-offset: 2px; }
+        .slf-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #9aa3ad; background: #fff; flex-shrink: 0; }
+        .is-selected .slf-radio { border-color: var(--green); box-shadow: inset 0 0 0 4px var(--green); }
+        .slf-proof { margin: 26px 0 0; text-align: center; font-size: 15px; color: #2f7d6d; }
+        .slf-form { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .slf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+        .slf-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151; }
+        .slf-label input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; }
+        .slf-phone { display: flex; gap: 8px; align-items: stretch; }
+        .slf-phone select { flex: 0 0 74px; min-height: 52px; width: 74px; padding: 0 4px; border: 1.5px solid #cfd6dc; border-radius: 6px; font-size: 20px; background: #fff; color: #0f1623; cursor: pointer; }
+        .slf-phone select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
+        .slf-dial { display: flex; align-items: center; font-size: 16px; font-weight: 700; color: #374151; }
+        .slf-phone input { flex: 1; min-width: 0; }
+        .slf-label input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
+        .slf-code { text-align: center; letter-spacing: 8px; font-size: 22px !important; }
+        .slf-submit { width: 100%; min-height: 54px; background: var(--green); color: #fff; border: none; border-radius: 50px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 4px; }
+        .slf-submit:disabled { opacity: 0.7; cursor: wait; }
+        .slf-link { background: none; border: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--green); cursor: pointer; align-self: center; padding: 6px; }
+        .slf-link:disabled { color: #9aa3ad; cursor: default; }
+        .slf-error { color: #b42318; font-size: 14px; margin: 0; text-align: center; }
+        .slf-dev { background: #fff4d6; color: #7a5a00; font-size: 12px; font-weight: 700; text-align: center; border-radius: 6px; padding: 6px 8px; margin: 0; }
+        .slf-legal { font-size: 12px; color: #6b7280; text-align: center; margin: 0; }
+        .slf-back { display: block; margin: 20px auto 0; background: none; border: none; font: inherit; font-size: 14px; font-weight: 700; color: #4b5563; cursor: pointer; padding: 8px 12px; }
+        @media (max-width: 600px) { .slf { border-radius: 0; padding: 22px 16px 20px; min-height: 640px; } }
+      `}</style>
+    </div>
+  );
+}

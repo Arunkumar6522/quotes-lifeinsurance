@@ -24,6 +24,7 @@ export default function HeroSection({
   carrierLogo,
   carrierName,
   formToken,
+  customForm,
   formLabel,
 }: {
   overrideH1a?: string;
@@ -35,6 +36,7 @@ export default function HeroSection({
   carrierLogo?: string;
   carrierName?: string;
   formToken?: string;
+  customForm?: React.ReactNode; // replaces the LeadCapture embed (opt-in per page)
   formLabel?: string;
 } = {}) {
   const { t, lang } = useLang();
@@ -77,7 +79,7 @@ export default function HeroSection({
               <div className="hero-form-label"><span>{formLabel}</span></div>
             )}
             <div style={{ overflow: "hidden", borderRadius: "16px", lineHeight: 0 }}>
-              <LeadFormEmbed token={formToken} />
+              {customForm ?? <LeadFormEmbed token={formToken} />}
             </div>
           </motion.div>
 
@@ -90,7 +92,7 @@ export default function HeroSection({
         .hero-grid { display: grid; grid-template-columns: 55fr 45fr; gap: 48px; align-items: flex-start; }
         .hero-copy { display: flex; flex-direction: column; }
         .hero-h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; color: var(--dark); margin-bottom: 20px; font-family: var(--font-sora), sans-serif; }
-        .hero-h1-line { display: block; }
+        .hero-h1-line { display: block; white-space: pre-line; }
         .hero-h1-sub { font-size: 0.68em; font-weight: 700; color: #6b7280; letter-spacing: -0.01em; }
         .hero-sub { font-size: 16px; color: #4b5563; line-height: 1.8; margin-bottom: 32px; max-width: 460px; }
         .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
