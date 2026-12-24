@@ -6,13 +6,15 @@
  *   POST { action: "send",   phone: "+15145550123" }              -> { success: true }
  *   POST { action: "verify", phone: "+15145550123", code: "123456" } -> { success: true }
  *
- * Without an endpoint: in production this THROWS (a lead can never be marked verified when it was not).
- * In local development only, a clearly-labelled mock accepts the code 123456 so the UI can be tested.
+ * Without an endpoint the form runs in labelled DEMO MODE (code 123456, nothing verified).
  */
 const ENDPOINT = process.env.NEXT_PUBLIC_OTP_ENDPOINT;
 
-/** True only in local development with no real endpoint configured. Dead code in production builds. */
-export const OTP_DEV_MOCK = process.env.NODE_ENV !== "production" && !ENDPOINT;
+/**
+ * DEMO MODE: true whenever no real endpoint is configured (also in production). No SMS is sent and the code 123456 is
+ * accepted. Leads submitted this way are NOT marked phone-verified. Setting NEXT_PUBLIC_OTP_ENDPOINT turns this off.
+ */
+export const OTP_DEV_MOCK = !ENDPOINT;
 
 async function call(body: Record<string, string>) {
   if (!ENDPOINT) throw new Error("OTP endpoint is not configured");

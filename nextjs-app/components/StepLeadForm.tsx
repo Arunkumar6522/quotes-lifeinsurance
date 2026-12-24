@@ -187,7 +187,7 @@ export default function StepLeadForm({
     try { await verifyOtp(phone, f.code); }
     catch { setErr(msg.code); setBusy(false); return; }
     try {
-      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: "true", carrier, language: lang, company: f.company });
+      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: OTP_DEV_MOCK ? "false" : "true", carrier, language: lang, company: f.company });
       router.push("/thank-you/");
     } catch { setErr(msg.generic); setBusy(false); }
   }
@@ -276,7 +276,7 @@ export default function StepLeadForm({
           {step.kind === "otp" && (
             <>
               <p className="slf-sub">{fr ? `Code envoyé au ${pretty(toE164(country, f.phone))}.` : `Code sent to ${pretty(toE164(country, f.phone))}.`}</p>
-              {OTP_DEV_MOCK && <p className="slf-dev">DEV MODE: no SMS is sent. Use code 123456.</p>}
+              {OTP_DEV_MOCK && <p className="slf-dev">DEMO MODE: no SMS is sent. Enter 123456 to continue.</p>}
               <label className="slf-label">{fr ? "Code à 6 chiffres" : "6-digit code"}
                 <input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" className="slf-code" value={f.code} onChange={(e) => setF({ ...f, code: digits(e.target.value) })} />
               </label>
