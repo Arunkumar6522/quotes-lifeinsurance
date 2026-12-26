@@ -482,7 +482,6 @@ export default function StepLeadForm({
           .slf-title { font-size: 1.28rem !important; line-height: 1.25; margin-bottom: 4px; }
           .slf-sub { font-size: 12.5px; line-height: 1.35; margin-bottom: 8px; }
           .slf-options { gap: 6px; margin-top: 8px; }
-          .slf-sub.is-promo { display: none; }
           .slf-opt { min-height: 62px; padding: 10px 12px; font-size: 18px; }
           .slf-opt.has-icon svg { width: 24px; height: 24px; }
           .slf-options.is-grid .slf-opt { min-height: 96px; }
