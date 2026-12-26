@@ -8,6 +8,13 @@
  *
  * The endpoint defaults to our own /api/otp Pages Function; override with NEXT_PUBLIC_OTP_ENDPOINT if needed.
  */
+/**
+ * SMS verification is currently SWITCHED OFF: the form asks for the phone number and submits straight away.
+ * To turn it back on, set NEXT_PUBLIC_OTP_ENABLED=true (build-time variable in Cloudflare Pages) and redeploy.
+ * The Twilio function (/functions/api/otp.js) and its secrets stay in place.
+ */
+export const OTP_ENABLED = process.env.NEXT_PUBLIC_OTP_ENABLED === "true";
+
 const ENDPOINT = process.env.NEXT_PUBLIC_OTP_ENDPOINT || "/api/otp";
 
 /**

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { submitLead } from "@/lib/leadSubmit";
-import { OTP_DEV_MOCK, sendOtp, verifyOtp } from "@/lib/otp";
+import { OTP_DEV_MOCK, OTP_ENABLED, sendOtp, verifyOtp } from "@/lib/otp";
 
 /**
  * Built-in multi-step lead form (replaces the LeadCapture embed on pages that opt in).
@@ -104,7 +104,7 @@ const STEPS: Step[] = [
   },
   { id: "name", kind: "name", title: ["What's your name?", "Quel est votre nom ?"] },
   { id: "dob", kind: "dob", title: ["What's your date of birth?", "Quelle est votre date de naissance ?"], sub: ["Your age helps us find accurate rates.", "Votre âge nous aide à trouver des tarifs précis."] },
-  { id: "phone", kind: "phone", title: ["What's your phone number?", "Quel est votre numéro de téléphone ?"], sub: ["We'll text you a 6-digit code to verify it.", "Nous vous enverrons un code à 6 chiffres par texto pour le vérifier."] },
+  { id: "phone", kind: "phone", title: ["What's your phone number?", "Quel est votre numéro de téléphone ?"], sub: OTP_ENABLED ? ["We'll text you a 6-digit code to verify it.", "Nous vous enverrons un code à 6 chiffres par texto pour le vérifier."] : ["A licensed advisor will use this number to contact you about your quote.", "Un conseiller agréé utilisera ce numéro pour vous contacter au sujet de votre soumission."] },
   { id: "otp", kind: "otp", title: ["Enter your verification code", "Entrez votre code de vérification"] },
 ];
 
@@ -171,6 +171,9 @@ function resolveStep(base: Step, ans: Record<string, string>, types: string[]): 
   return base; // term, mortgage, not-sure
 }
 
+// SMS code step is only part of the flow when OTP is enabled
+const ACTIVE_STEPS = OTP_ENABLED ? STEPS : STEPS.filter((x) => x.kind !== "otp");
+
 export default function StepLeadForm({
   action = "submitLead", carrier, requestsThisMonth, types = DEFAULT_TYPES, presetType,
 }: {
@@ -224,14 +227,14 @@ export default function StepLeadForm({
     if (v.length === (k === "y" ? 4 : 2) && idx < 2) dobRefs.current[order[idx + 1]]?.focus(); // auto-advance
   };
 
-  const step = resolveStep(STEPS[i], ans, types);
+  const step = resolveStep(ACTIVE_STEPS[i], ans, types);
   const today = new Date();
   const maxDob = iso(new Date(today.getFullYear() - 18, today.getMonth(), today.getDate()));
 
   useEffect(() => { if (i > offset) head.current?.focus(); }, [i, offset]);
   useEffect(() => { if (cooldown <= 0) return; const t = setTimeout(() => setCooldown((c) => c - 1), 1000); return () => clearTimeout(t); }, [cooldown]);
 
-  const next = () => { setErr(""); setI((n) => Math.min(n + 1, STEPS.length - 1)); };
+  const next = () => { setErr(""); setI((n) => Math.min(n + 1, ACTIVE_STEPS.length - 1)); };
   const back = () => { setErr(""); setI((n) => Math.max(n - 1, offset)); };
   const choose = (id: string, v: string) => {
     // changing the insurance type changes the duration question, so clear any earlier duration answer
@@ -256,15 +259,27 @@ export default function StepLeadForm({
     finally { setBusy(false); }
   }
 
+  async function sendLead(phone: string, verified: boolean) {
+    try {
+      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, company: f.company });
+      router.push("/thank-you/");
+    } catch { setErr(msg.generic); setBusy(false); }
+  }
+
+  /** OTP switched off: the phone number is the last step, so submit the lead right away (not marked verified). */
+  async function submitWithoutOtp() {
+    const phone = toE164(country, f.phone);
+    if (!phone) { setErr(msg.phone); return; }
+    setBusy(true); setErr("");
+    await sendLead(phone, false);
+  }
+
   async function verifyAndSubmit() {
     const phone = toE164(country, f.phone);
     setBusy(true); setErr("");
     try { await verifyOtp(phone, f.code); }
     catch { setErr(msg.code); setBusy(false); return; }
-    try {
-      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: OTP_DEV_MOCK ? "false" : "true", carrier, language: lang, company: f.company });
-      router.push("/thank-you/");
-    } catch { setErr(msg.generic); setBusy(false); }
+    await sendLead(phone, !OTP_DEV_MOCK);
   }
 
   const onForm = (e: React.FormEvent) => {
@@ -277,7 +292,7 @@ export default function StepLeadForm({
       if (!validDate(f.dob) || f.dob > maxDob || f.dob < "1900-01-01") { setErr(msg.dob); return; }
       return next();
     }
-    if (step.kind === "phone") return void sendCode();
+    if (step.kind === "phone") return void (OTP_ENABLED ? sendCode() : submitWithoutOtp());
     if (step.kind === "otp") { if (digits(f.code).length !== 6) { setErr(msg.code); return; } return void verifyAndSubmit(); }
   };
 
@@ -286,7 +301,7 @@ export default function StepLeadForm({
   return (
     <div className="slf">
       {i > offset && (() => {
-        const pct = Math.round(((i - offset + 1) / (STEPS.length - offset)) * 100);
+        const pct = Math.round(((i - offset + 1) / (ACTIVE_STEPS.length - offset)) * 100);
         return (
           <>
             <div className="slf-pct"><span aria-hidden="true" /><strong>{pct}%</strong></div>
@@ -401,12 +416,14 @@ export default function StepLeadForm({
           {err && <p className="slf-error" role="alert">{err}</p>}
           <button type="submit" className="slf-submit" disabled={busy}>
             {busy ? (fr ? "Veuillez patienter…" : "Please wait…")
-              : step.kind === "phone" ? (fr ? "Envoyer le code" : "Send code")
+              : step.kind === "phone" ? (OTP_ENABLED ? (fr ? "Envoyer le code" : "Send code") : (fr ? "Obtenir ma soumission gratuite" : "Get My Free Quote"))
               : step.kind === "otp" ? (fr ? "Vérifier et obtenir ma soumission" : "Verify & Get My Free Quote")
               : fr ? "Continuer" : "Continue"}
           </button>
           {step.kind === "phone" && (
-            <p className="slf-legal">{fr ? "En continuant, vous acceptez de recevoir un texto de vérification et d'être contacté par un conseiller agréé au sujet de votre soumission. Des frais de messagerie peuvent s'appliquer." : "By continuing, you agree to receive a verification text and to be contacted by a licensed advisor about your quote. Message and data rates may apply."}</p>
+            <p className="slf-legal">{OTP_ENABLED
+              ? (fr ? "En continuant, vous acceptez de recevoir un texto de vérification et d'être contacté par un conseiller agréé au sujet de votre soumission. Des frais de messagerie peuvent s'appliquer." : "By continuing, you agree to receive a verification text and to be contacted by a licensed advisor about your quote. Message and data rates may apply.")
+              : (fr ? "En soumettant ce formulaire, vous acceptez d'être contacté par un conseiller agréé au sujet de votre soumission." : "By submitting, you agree to be contacted by a licensed advisor about your quote.")}</p>
           )}
         </form>
       )}
