@@ -298,7 +298,7 @@ export default function StepLeadForm({
       })()}
 
       <h2 className="slf-title" ref={head} tabIndex={-1}>{tx(step.title)}</h2>
-      {step.sub && <p className="slf-sub">{tx(step.sub)}</p>}
+      {step.sub && <p className={`slf-sub${step.id === "insuranceType" ? " is-promo" : ""}`}>{tx(step.sub)}</p>}
 
       {showOpts && (
         <div className={`slf-options${step.grid ? " is-grid" : ""}${step.kind === "radio" ? " is-radio" : ""}${(step.options?.length ?? 0) >= 7 && step.kind === "choice" ? " is-long" : ""}`} role={step.kind === "radio" ? "radiogroup" : "group"} aria-label={tx(step.title)}>
@@ -421,7 +421,7 @@ export default function StepLeadForm({
         .slf-pct strong { color: var(--green); font-size: 14px; font-weight: 800; }
         .slf-progress { height: 6px; background: #e8ecef; border-radius: 6px; margin-bottom: 26px; overflow: hidden; }
         .slf-progress span { display: block; height: 100%; background: var(--green); border-radius: 6px; transition: width 0.25s ease; }
-        .slf-title { font-size: clamp(1.1rem, 2.6vw, 1.35rem); font-weight: 800; color: #0f1623; text-align: center; margin: 0 0 10px; outline: none; }
+        .slf-title { font-size: clamp(1.1rem, 2.6vw, 1.35rem) !important; font-weight: 800; color: #0f1623; text-align: center; margin: 0 0 10px; outline: none; }
         .slf-sub { font-size: 14px; color: #4b5563; text-align: center; margin: 0 auto 20px; max-width: 420px; }
         .slf-options { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
         .slf-options.is-grid { flex-direction: row; }
@@ -479,15 +479,16 @@ export default function StepLeadForm({
           .slf { border-radius: 0; padding: 12px 14px 14px; min-height: 0; box-shadow: none; }
           .slf-pct { margin-bottom: 3px; } .slf-pct strong { font-size: 12px; }
           .slf-progress { margin-bottom: 12px; height: 5px; }
-          .slf-title { font-size: 1.05rem; line-height: 1.25; margin-bottom: 5px; }
+          .slf-title { font-size: 1.28rem !important; line-height: 1.25; margin-bottom: 4px; }
           .slf-sub { font-size: 12.5px; line-height: 1.35; margin-bottom: 8px; }
-          .slf-options { gap: 7px; margin-top: 10px; }
-          .slf-opt { min-height: 44px; padding: 8px 12px; font-size: 14.5px; }
-          .slf-opt.has-icon svg { width: 22px; height: 22px; }
+          .slf-options { gap: 6px; margin-top: 8px; }
+          .slf-sub.is-promo { display: none; }
+          .slf-opt { min-height: 62px; padding: 10px 12px; font-size: 18px; }
+          .slf-opt.has-icon svg { width: 24px; height: 24px; }
           .slf-options.is-grid .slf-opt { min-height: 96px; }
-          .slf-options.is-long { gap: 5px; } .slf-options.is-long .slf-opt { min-height: 40px; padding: 6px 12px; }
+          .slf-options.is-long { gap: 5px; } .slf-options.is-long .slf-opt { min-height: 52px; padding: 6px 12px; font-size: 17px; }
           .slf-options.is-radio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-          .slf-options.is-radio .slf-opt { min-height: 40px; padding: 6px 8px; font-size: 12.5px; line-height: 1.15; gap: 6px; }
+          .slf-options.is-radio .slf-opt { min-height: 48px; padding: 6px 8px; font-size: 14.5px; line-height: 1.15; gap: 6px; }
           .slf-back { margin-top: 8px; padding: 4px 12px; }
           .slf-proof { margin-top: 10px; }
           .slf-form { margin-top: 10px; gap: 10px; }
