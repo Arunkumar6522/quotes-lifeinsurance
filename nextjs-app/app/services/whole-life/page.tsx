@@ -49,7 +49,7 @@ const data = {
   title: "Whole Life Insurance",
   titleFr: "Assurance vie entière",
   leadForm: true,
-  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
+  formType: "whole",
   h1: "Whole Life Insurance",
   h1Fr: "Assurance vie entière",
   h1b: "Get Your Free Quote",

@@ -50,7 +50,7 @@ const data = {
   title: "Universal Life Insurance",
   titleFr: "Assurance vie universelle",
   leadForm: true,
-  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
+  formType: "universal",
   h1: "Universal Life Insurance",
   h1Fr: "Assurance vie universelle",
   h1b: "Get Your Free Quote",

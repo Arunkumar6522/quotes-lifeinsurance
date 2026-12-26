@@ -13,13 +13,17 @@
  * Contact fields used: firstName, lastName, phone, dateOfBirth, source, tags. The quiz answers are saved as tags and
  * as a Note, so no custom fields have to be set up in GoHighLevel.
  */
+import { rateLimited } from "../_lib/rateLimit.js";
+
 const GHL = "https://services.leadconnectorhq.com";
 const ALLOWED_ORIGIN = /^(https:\/\/((www\.)?quotes-lifeinsurance\.com|[a-z0-9-]+\.pages\.dev)|http:\/\/localhost:\d+)$/;
 
 const LABELS = {
-  insuranceType: { term: "Term life", whole: "Whole life", universal: "Universal life", "guaranteed-no-medical": "Guaranteed / non-medical", mortgage: "Mortgage life", senior: "Senior life" },
+  insuranceType: { term: "Term life", whole: "Whole life", universal: "Universal life", permanent: "Permanent life", "not-sure": "Not sure yet", "guaranteed-no-medical": "Guaranteed / non-medical", mortgage: "Mortgage life", senior: "Senior life" },
   coverage: { recommendation: "Wants a professional recommendation", "50-100k": "$50,000 – $100,000", "100-250k": "$100,000 – $250,000", "250-500k": "$250,000 – $500,000", "500-750k": "$500,000 – $750,000", "750k-1m": "$750,000 – $1,000,000", "over-1m": "Over $1,000,000" },
   smoker: { smoker: "Smoker", "non-smoker": "Non-smoker" },
+  // Term options are plain numbers ("10".."30"); the others depend on the insurance type chosen
+  term: { "10": "Up to 10 years", "15": "Up to 15 years", "20": "Up to 20 years", "25": "Up to 25 years", "30": "Up to 30 years", "pay-10": "Premiums payable for 10 years", "pay-20": "Premiums payable for 20 years", "pay-life": "Premiums payable for life", "term-10": "Term 10", "term-20": "Term 20" },
 };
 
 const json = (body, status = 200) =>
@@ -35,6 +39,10 @@ export async function onRequestPost({ request, env }) {
     console.error("[ghl-lead] GHL_API_KEY / GHL_LOCATION_ID not configured");
     return json({ success: false, error: "Not configured" }, 500);
   }
+
+  // 6 lead submissions / 10 min per visitor IP
+  if (await rateLimited(request, "lead", { limit: 6, windowSec: 600 }))
+    return json({ success: false, error: "Too many attempts. Please wait a few minutes." }, 429);
 
   let b;
   try {
@@ -52,7 +60,7 @@ export async function onRequestPost({ request, env }) {
   const lastName = clean(b.lastName, 60);
   const phone = clean(b.phone, 16);
   const dob = clean(b.dob, 10);
-  if (!firstName || !lastName) return json({ success: false, error: "Name is required" }, 400);
+  if (!firstName) return json({ success: false, error: "First name is required" }, 400);
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json({ success: false, error: "A valid phone number is required" }, 400);
   const dobOk = /^\d{4}-\d{2}-\d{2}$/.test(dob);
 
@@ -62,7 +70,7 @@ export async function onRequestPost({ request, env }) {
     insuranceType: clean(b.insuranceType, 30),
     province: clean(b.province, 3),
     smoker: clean(b.smoker, 12),
-    term: clean(b.term, 3),
+    term: clean(b.term, 10),
     coverage: clean(b.coverage, 12),
   };
 
@@ -71,7 +79,7 @@ export async function onRequestPost({ request, env }) {
     answers.insuranceType && `type:${answers.insuranceType}`,
     answers.province && `province:${answers.province}`,
     answers.smoker && answers.smoker,
-    answers.term && `term:${answers.term}y`,
+    answers.term && `duration:${answers.term}`,
     answers.coverage && `coverage:${answers.coverage}`,
     b.phoneVerified === "true" && "phone-verified",
   ].filter(Boolean);
@@ -86,7 +94,7 @@ export async function onRequestPost({ request, env }) {
 
   const contact = {
     locationId: env.GHL_LOCATION_ID,
-    firstName, lastName, phone,
+    firstName, ...(lastName ? { lastName } : {}), phone,
     source: `quotes-lifeinsurance.com – ${carrier} form`,
     tags,
   };
@@ -110,7 +118,7 @@ export async function onRequestPost({ request, env }) {
         `Insurance type: ${LABELS.insuranceType[answers.insuranceType] || answers.insuranceType || "—"}`,
         `Province: ${answers.province || "—"}`,
         `Smoker status: ${LABELS.smoker[answers.smoker] || answers.smoker || "—"}`,
-        `Coverage length: ${answers.term ? `${answers.term} years` : "—"}`,
+        `Coverage length / premium period: ${LABELS.term[answers.term] || answers.term || "—"}`,
         `Coverage amount: ${LABELS.coverage[answers.coverage] || answers.coverage || "—"}`,
         `Date of birth: ${dobOk ? dob : "—"}`,
         `Phone verified by SMS code: ${b.phoneVerified === "true" ? "yes" : "no"}`,
@@ -119,7 +127,7 @@ export async function onRequestPost({ request, env }) {
       const extras = [["note", call(`/contacts/${contactId}/notes`, { body: lines.join("\n") })]];
       if (env.GHL_PIPELINE_ID && env.GHL_PIPELINE_STAGE_ID) {
         extras.push(["opportunity", call("/opportunities/", {
-          pipelineId: env.GHL_PIPELINE_ID, locationId: env.GHL_LOCATION_ID, name: `${firstName} ${lastName} — ${carrier}`,
+          pipelineId: env.GHL_PIPELINE_ID, locationId: env.GHL_LOCATION_ID, name: `${[firstName, lastName].filter(Boolean).join(" ")} — ${carrier}`,
           pipelineStageId: env.GHL_PIPELINE_STAGE_ID, status: "open", contactId, source: contact.source,
         })]);
       }

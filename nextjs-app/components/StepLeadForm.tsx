@@ -24,7 +24,21 @@ const TypeIcons: Record<string, React.ReactNode> = {
   "guaranteed-no-medical": <Icon><path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5L15.5 10" /></Icon>,
   mortgage: <Icon><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></Icon>,
   senior: <Icon><circle cx="9" cy="5" r="2" /><path d="M9 8v6l-2 7M9 14l3 7M9 10h4l3 3v8" /></Icon>,
+  permanent: <Icon><path d="M12 12c-2-3-6-3-6 0s4 3 6 0c2-3 6-3 6 0s-4 3-6 0z" /></Icon>,
+  "not-sure": <Icon><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" /></Icon>,
 };
+/** Every insurance-type choice the form can show. Pages pick a subset with the `types` prop. */
+const TYPE_OPTS: Record<string, Opt> = {
+  term: { value: "term", label: ["Term Life Insurance", "Assurance vie temporaire"], icon: TypeIcons["term"] },
+  whole: { value: "whole", label: ["Whole Life Insurance", "Assurance vie entière"], icon: TypeIcons["whole"] },
+  universal: { value: "universal", label: ["Universal Life Insurance", "Assurance vie universelle"], icon: TypeIcons["universal"] },
+  permanent: { value: "permanent", label: ["Permanent Life Insurance", "Assurance vie permanente"], icon: TypeIcons["permanent"] },
+  "guaranteed-no-medical": { value: "guaranteed-no-medical", label: ["Guaranteed / Non-Medical Life", "Assurance vie garantie / sans examen médical"], icon: TypeIcons["guaranteed-no-medical"] },
+  mortgage: { value: "mortgage", label: ["Mortgage Life Insurance", "Assurance vie hypothécaire"], icon: TypeIcons["mortgage"] },
+  senior: { value: "senior", label: ["Senior Life Insurance", "Assurance vie pour aînés"], icon: TypeIcons["senior"] },
+  "not-sure": { value: "not-sure", label: ["Not sure yet", "Pas encore certain"], icon: TypeIcons["not-sure"] },
+};
+export const DEFAULT_TYPES = ["term", "whole", "universal", "guaranteed-no-medical", "mortgage", "senior"];
 const NonSmokerIcon = (
   <Icon><path d="M3 15h13v3H3z" /><path d="M19 15v3M22 15v3" /><path d="M4 4l16 16" /></Icon>
 );
@@ -66,13 +80,13 @@ const STEPS: Step[] = [
   },
   {
     id: "term", kind: "choice",
-    title: ["How long do you want life insurance for?", "Pendant combien de temps voulez-vous une assurance vie ?"],
+    title: ["How long do you want the life insurance for?", "Pendant combien de temps voulez-vous l'assurance vie ?"],
     options: [
       { value: "10", label: ["Up to 10 years", "Jusqu'à 10 ans"] },
       { value: "15", label: ["Up to 15 years", "Jusqu'à 15 ans"] },
-      { value: "20", label: ["20 years", "20 ans"] },
-      { value: "25", label: ["25 years", "25 ans"] },
-      { value: "30", label: ["30 years", "30 ans"] },
+      { value: "20", label: ["Up to 20 years", "Jusqu'à 20 ans"] },
+      { value: "25", label: ["Up to 25 years", "Jusqu'à 25 ans"] },
+      { value: "30", label: ["Up to 30 years", "Jusqu'à 30 ans"] },
     ],
   },
   {
@@ -94,8 +108,6 @@ const STEPS: Step[] = [
   { id: "otp", kind: "otp", title: ["Enter your verification code", "Entrez votre code de vérification"] },
 ];
 
-/** Type digits only; dashes are added as you go → YYYY-MM-DD. */
-const maskDob = (v: string) => { const d = digits(v).slice(0, 8); return d.length > 6 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d; };
 const validDate = (v: string) => { const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return false; const d = new Date(+m[1], +m[2] - 1, +m[3]); return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]; };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -136,11 +148,36 @@ const pretty = (e: string) => {
   return m ? `+1 (${m[1]}) ${m[2]}-${m[3]}` : e;
 };
 
+const PAY_OPTS: Opt[] = [
+  { value: "pay-10", label: ["Payable for 10 years", "Payable pendant 10 ans"] },
+  { value: "pay-20", label: ["Payable for 20 years", "Payable pendant 20 ans"] },
+  { value: "pay-life", label: ["Payable for Life", "Payable à vie"] },
+];
+const SIMPLE_OPTS: Opt[] = [
+  { value: "term-10", label: ["Term 10", "Temporaire 10 ans"] },
+  { value: "term-20", label: ["Term 20", "Temporaire 20 ans"] },
+  { value: "pay-life", label: ["Payable for Life", "Payable à vie"] },
+];
+
+/** The duration question and the type list depend on earlier answers / the page. */
+function resolveStep(base: Step, ans: Record<string, string>, types: string[]): Step {
+  if (base.id === "insuranceType") return { ...base, options: types.map((t) => TYPE_OPTS[t]).filter(Boolean) };
+  if (base.id !== "term") return base;
+  const t = ans.insuranceType;
+  if (t === "whole" || t === "universal" || t === "permanent")
+    return { ...base, title: ["How long would you like to pay premiums for?", "Pendant combien de temps souhaitez-vous payer des primes ?"], options: PAY_OPTS };
+  if (t === "guaranteed-no-medical" || t === "senior")
+    return { ...base, title: ["How long would you like coverage for?", "Pour quelle durée souhaitez-vous une couverture ?"], options: SIMPLE_OPTS };
+  return base; // term, mortgage, not-sure
+}
+
 export default function StepLeadForm({
-  action, carrier, requestsThisMonth,
+  action = "submitLead", carrier, requestsThisMonth, types = DEFAULT_TYPES, presetType,
 }: {
-  action: string; // endpoint action name, e.g. "submitIvariLead"
+  action?: string; // label sent with the lead
   carrier: string;
+  types?: string[]; // insurance types offered on the first question
+  presetType?: string; // already known from the page (e.g. "whole"): skips the first question
   requestsThisMonth?: number; // only shown when a REAL number is supplied
 }) {
   const { lang } = useLang();
@@ -148,15 +185,17 @@ export default function StepLeadForm({
   const fr = lang === "fr";
   const tx = (b: Bi) => b[fr ? 1 : 0];
 
-  const [i, setI] = useState(0);
-  const [ans, setAns] = useState<Record<string, string>>({});
+  const offset = presetType ? 1 : 0; // number of leading questions skipped
+  const [i, setI] = useState(offset);
+  const [ans, setAns] = useState<Record<string, string>>(presetType ? { insuranceType: presetType } : {});
   const [f, setF] = useState({ firstName: "", lastName: "", dob: "", phone: "", code: "", company: "" });
   const [country, setCountry] = useState("CA");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
-  const calRef = useRef<HTMLInputElement>(null);
+  const dobRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [dob, setDob] = useState({ m: "", d: "", y: "" });
   const ccRef = useRef<HTMLDivElement>(null);
   const [ccOpen, setCcOpen] = useState(false);
   const [ccQ, setCcQ] = useState("");
@@ -171,27 +210,38 @@ export default function StepLeadForm({
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [ccOpen]);
-  const openCalendar = () => {
-    const el = calRef.current; if (!el) return;
-    el.value = validDate(f.dob) ? f.dob : "2000-01-01";
-    try { el.showPicker(); } catch { el.focus(); el.click(); }
+  const syncDob = (n: { m: string; d: string; y: string }) => {
+    setDob(n);
+    const v = n.y.length === 4 && n.m && n.d ? `${n.y}-${n.m.padStart(2, "0")}-${n.d.padStart(2, "0")}` : "";
+    setF((x) => ({ ...x, dob: validDate(v) ? v : "" }));
+  };
+  const setDobIso = (v: string) => { const [y, m, d] = v.split("-"); syncDob({ m, d, y }); };
+  const setDobPart = (k: "m" | "d" | "y", raw: string) => {
+    const v = digits(raw).slice(0, k === "y" ? 4 : 2);
+    syncDob({ ...dob, [k]: v });
+    const order = fr ? ["d", "m", "y"] : ["m", "d", "y"];
+    const idx = order.indexOf(k);
+    if (v.length === (k === "y" ? 4 : 2) && idx < 2) dobRefs.current[order[idx + 1]]?.focus(); // auto-advance
   };
 
-  const step = STEPS[i];
+  const step = resolveStep(STEPS[i], ans, types);
   const today = new Date();
   const maxDob = iso(new Date(today.getFullYear() - 18, today.getMonth(), today.getDate()));
 
-  useEffect(() => { if (i > 0) head.current?.focus(); }, [i]);
+  useEffect(() => { if (i > offset) head.current?.focus(); }, [i, offset]);
   useEffect(() => { if (cooldown <= 0) return; const t = setTimeout(() => setCooldown((c) => c - 1), 1000); return () => clearTimeout(t); }, [cooldown]);
 
   const next = () => { setErr(""); setI((n) => Math.min(n + 1, STEPS.length - 1)); };
-  const back = () => { setErr(""); setI((n) => Math.max(n - 1, 0)); };
-  const choose = (id: string, v: string) => { setAns((a) => ({ ...a, [id]: v })); next(); };
+  const back = () => { setErr(""); setI((n) => Math.max(n - 1, offset)); };
+  const choose = (id: string, v: string) => {
+    // changing the insurance type changes the duration question, so clear any earlier duration answer
+    setAns((a) => { const n = { ...a, [id]: v }; if (id === "insuranceType") delete n.term; return n; });
+    next();
+  };
 
   const msg = {
     generic: fr ? "Un problème est survenu. Veuillez réessayer ou nous appeler au +1-514-662-0403." : "Something went wrong. Please try again or call us at +1-514-662-0403.",
     firstName: fr ? "Le prénom est obligatoire." : "First name is required.",
-    lastName: fr ? "Le nom est obligatoire." : "Last name is required.",
     dob: fr ? "Entrez une date de naissance valide (18 ans ou plus)." : "Enter a valid date of birth (age 18 or older).",
     phone: fr ? "Entrez un numéro de téléphone valide pour le pays choisi." : "Enter a valid phone number for the selected country.",
     code: fr ? "Code invalide. Vérifiez le code et réessayez." : "That code isn't right. Check it and try again.",
@@ -221,7 +271,6 @@ export default function StepLeadForm({
     e.preventDefault();
     if (step.kind === "name") {
       if (!f.firstName.trim()) { setErr(msg.firstName); return; }
-      if (!f.lastName.trim()) { setErr(msg.lastName); return; }
       return next();
     }
     if (step.kind === "dob") {
@@ -236,8 +285,8 @@ export default function StepLeadForm({
 
   return (
     <div className="slf">
-      {(() => {
-        const pct = Math.round(((i + 1) / STEPS.length) * 100);
+      {i > offset && (() => {
+        const pct = Math.round(((i - offset + 1) / (STEPS.length - offset)) * 100);
         return (
           <>
             <div className="slf-pct"><span aria-hidden="true" /><strong>{pct}%</strong></div>
@@ -252,7 +301,7 @@ export default function StepLeadForm({
       {step.sub && <p className="slf-sub">{tx(step.sub)}</p>}
 
       {showOpts && (
-        <div className={`slf-options${step.grid ? " is-grid" : ""}`} role={step.kind === "radio" ? "radiogroup" : "group"} aria-label={tx(step.title)}>
+        <div className={`slf-options${step.grid ? " is-grid" : ""}${step.kind === "radio" ? " is-radio" : ""}${(step.options?.length ?? 0) >= 7 && step.kind === "choice" ? " is-long" : ""}`} role={step.kind === "radio" ? "radiogroup" : "group"} aria-label={tx(step.title)}>
           {step.options!.map((o) => (
             <button
               key={o.value} type="button"
@@ -281,24 +330,34 @@ export default function StepLeadForm({
               <label className="slf-label">{fr ? "Prénom" : "First name"} <span className="slf-req" aria-hidden="true">*</span>
                 <input required aria-required="true" autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
               </label>
-              <label className="slf-label">{fr ? "Nom" : "Last name"} <span className="slf-req" aria-hidden="true">*</span>
-                <input required aria-required="true" autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
+              <label className="slf-label">{fr ? "Nom (facultatif)" : "Last name (optional)"}
+                <input autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
               </label>
             </>
           )}
           {step.kind === "dob" && (
-            <label className="slf-label">{fr ? "Date de naissance" : "Date of birth"}
+            <fieldset className="slf-dobset">
+              <legend>{fr ? "Date de naissance" : "Date of birth"}</legend>
               <div className="slf-dob">
-                <input required inputMode="numeric" autoComplete="bday" placeholder={fr ? "AAAA-MM-JJ" : "YYYY-MM-DD"} maxLength={10} value={f.dob}
-                  onChange={(e) => setF({ ...f, dob: maskDob(e.target.value) })} />
-                <button type="button" className="slf-cal" aria-label={fr ? "Ouvrir le calendrier" : "Open calendar"} onClick={openCalendar}>
+                {(fr ? (["d", "m", "y"] as const) : (["m", "d", "y"] as const)).map((k) => (
+                  <label key={k} className={`slf-dobf${k === "y" ? " is-year" : ""}`}>
+                    <span>{k === "m" ? (fr ? "Mois" : "Month") : k === "d" ? (fr ? "Jour" : "Day") : (fr ? "Année" : "Year")}</span>
+                    <input ref={(el) => { dobRefs.current[k] = el; }} required inputMode="numeric" pattern="[0-9]*" maxLength={k === "y" ? 4 : 2}
+                      autoComplete={k === "m" ? "bday-month" : k === "d" ? "bday-day" : "bday-year"}
+                      placeholder={k === "m" ? "MM" : k === "d" ? (fr ? "JJ" : "DD") : (fr ? "AAAA" : "YYYY")}
+                      value={dob[k]} onChange={(e) => setDobPart(k, e.target.value)} />
+                  </label>
+                ))}
+                {/* The native date input sits invisibly ON TOP of the icon, so a tap opens the real picker on iOS/Android. It opens on Jan 2000 when empty. */}
+                <span className="slf-cal" aria-hidden="false">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
-                </button>
-                {/* Hidden native picker: opens on the typed date, or on January 2000 when empty */}
-                <input ref={calRef} type="date" tabIndex={-1} aria-hidden="true" className="slf-cal-native" min="1900-01-01" max={maxDob}
-                  onChange={(e) => e.target.value && setF({ ...f, dob: e.target.value })} />
+                  <input type="date" className="slf-cal-native" aria-label={fr ? "Ouvrir le calendrier" : "Open calendar"} min="1900-01-01" max={maxDob}
+                    value={validDate(f.dob) ? f.dob : "2000-01-01"}
+                    onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* touch browsers open it natively */ } }}
+                    onChange={(e) => e.target.value && setDobIso(e.target.value)} />
+                </span>
               </div>
-            </label>
+            </fieldset>
           )}
           {step.kind === "phone" && (
             <label className="slf-label">{fr ? "Téléphone" : "Phone number"}
@@ -352,7 +411,7 @@ export default function StepLeadForm({
         </form>
       )}
 
-      {i > 0 && (
+      {i > offset && (
         <button type="button" className="slf-back" onClick={back} disabled={busy}>← {fr ? "Retour" : "Back"}</button>
       )}
 
@@ -362,7 +421,7 @@ export default function StepLeadForm({
         .slf-pct strong { color: var(--green); font-size: 14px; font-weight: 800; }
         .slf-progress { height: 6px; background: #e8ecef; border-radius: 6px; margin-bottom: 26px; overflow: hidden; }
         .slf-progress span { display: block; height: 100%; background: var(--green); border-radius: 6px; transition: width 0.25s ease; }
-        .slf-title { font-size: clamp(1.3rem, 3.6vw, 1.7rem); font-weight: 800; color: #0f1623; text-align: center; margin: 0 0 10px; outline: none; }
+        .slf-title { font-size: clamp(1.1rem, 2.6vw, 1.35rem); font-weight: 800; color: #0f1623; text-align: center; margin: 0 0 10px; outline: none; }
         .slf-sub { font-size: 14px; color: #4b5563; text-align: center; margin: 0 auto 20px; max-width: 420px; }
         .slf-options { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
         .slf-options.is-grid { flex-direction: row; }
@@ -381,12 +440,16 @@ export default function StepLeadForm({
         .slf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
         .slf-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151; }
         .slf-label input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; }
-        .slf-dob { position: relative; display: flex; gap: 8px; }
-        .slf-dob input:not(.slf-cal-native) { flex: 1; min-width: 0; }
-        .slf-cal { flex: 0 0 52px; min-height: 52px; border: 1.5px solid #cfd6dc; border-radius: 6px; background: #fff; color: var(--green); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .slf-dobset { border: 0; padding: 0; margin: 0; min-width: 0; }
+        .slf-dobset legend { font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 6px; padding: 0; }
+        .slf-dob { display: flex; gap: 8px; align-items: flex-end; }
+        .slf-dobf { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: #6b7280; }
+        .slf-dobf.is-year { flex: 1.5; }
+        .slf-dobf input { width: 100%; min-height: 52px; padding: 12px 8px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; text-align: center; }
+        .slf-dobf input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
+        .slf-cal { position: relative; flex: 0 0 52px; height: 52px; border: 1.5px solid #cfd6dc; border-radius: 6px; background: #fff; color: var(--green); display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .slf-cal:hover { background: #eef8f2; }
-        .slf-cal:focus-visible { outline: 3px solid #0f1623; outline-offset: 2px; }
-        .slf-cal-native { position: absolute; right: 0; bottom: 0; width: 52px !important; min-height: 0 !important; height: 1px; opacity: 0; pointer-events: none; padding: 0 !important; border: 0 !important; }
+        .slf-cal-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; padding: 0; margin: 0; }
         .slf-phone { display: flex; gap: 8px; align-items: stretch; }
         .slf-cc { position: relative; flex: 0 0 auto; }
         .slf-cc-btn { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px; border: 1.5px solid #cfd6dc; border-radius: 6px; background: #fff; color: #0f1623; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -411,7 +474,24 @@ export default function StepLeadForm({
         .slf-dev { background: #fff4d6; color: #7a5a00; font-size: 12px; font-weight: 700; text-align: center; border-radius: 6px; padding: 6px 8px; margin: 0; }
         .slf-legal { font-size: 12px; color: #6b7280; text-align: center; margin: 0; }
         .slf-back { display: block; margin: 20px auto 0; background: none; border: none; font: inherit; font-size: 14px; font-weight: 700; color: #4b5563; cursor: pointer; padding: 8px 12px; }
-        @media (max-width: 600px) { .slf { border-radius: 0; padding: 22px 16px 20px; min-height: 640px; } }
+        /* Phones: compact so the whole question + all answers fit on the first screen without scrolling */
+        @media (max-width: 600px) {
+          .slf { border-radius: 0; padding: 12px 14px 14px; min-height: 0; box-shadow: none; }
+          .slf-pct { margin-bottom: 3px; } .slf-pct strong { font-size: 12px; }
+          .slf-progress { margin-bottom: 12px; height: 5px; }
+          .slf-title { font-size: 1.05rem; line-height: 1.25; margin-bottom: 5px; }
+          .slf-sub { font-size: 12.5px; line-height: 1.35; margin-bottom: 8px; }
+          .slf-options { gap: 7px; margin-top: 10px; }
+          .slf-opt { min-height: 44px; padding: 8px 12px; font-size: 14.5px; }
+          .slf-opt.has-icon svg { width: 22px; height: 22px; }
+          .slf-options.is-grid .slf-opt { min-height: 96px; }
+          .slf-options.is-long { gap: 5px; } .slf-options.is-long .slf-opt { min-height: 40px; padding: 6px 12px; }
+          .slf-options.is-radio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+          .slf-options.is-radio .slf-opt { min-height: 40px; padding: 6px 8px; font-size: 12.5px; line-height: 1.15; gap: 6px; }
+          .slf-back { margin-top: 8px; padding: 4px 12px; }
+          .slf-proof { margin-top: 10px; }
+          .slf-form { margin-top: 10px; gap: 10px; }
+        }
       `}</style>
     </div>
   );

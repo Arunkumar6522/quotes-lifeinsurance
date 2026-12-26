@@ -3,7 +3,8 @@ import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { useModal } from "@/lib/modal";
-import LeadFormEmbed from "@/components/LeadFormEmbed";
+import StepLeadForm from "@/components/StepLeadForm";
+import { usePathname } from "next/navigation";
 
 const fadeUp = (delay = 0): Variants => ({
   hidden: { opacity: 0, y: 28 },
@@ -23,8 +24,10 @@ export default function HeroSection({
   overrideSubFr,
   carrierLogo,
   carrierName,
-  formToken,
   customForm,
+  formCarrier,
+  formTypes,
+  formType,
   formLabel,
 }: {
   overrideH1a?: string;
@@ -35,12 +38,18 @@ export default function HeroSection({
   overrideSubFr?: string;
   carrierLogo?: string;
   carrierName?: string;
+  /** @deprecated LeadCapture is no longer used; kept so existing pages still compile. */
   formToken?: string;
-  customForm?: React.ReactNode; // replaces the LeadCapture embed (opt-in per page)
+  customForm?: React.ReactNode; // replace the built-in form on a specific page
+  formCarrier?: string; // tag for where the lead came from (defaults from the page)
+  formTypes?: string[]; // which insurance types the first question offers
+  formType?: string; // insurance type already known from the page: skips the first question
   formLabel?: string;
 } = {}) {
   const { t, lang } = useLang();
   const { openModal } = useModal();
+  const pathname = usePathname() || "/";
+  const carrierTag = formCarrier ?? (pathname === "/" ? "home" : pathname.replace(/\/+$/, "").split("/").pop()!.replace(/-?(life-)?insurance-quote$/, "") || "website");
 
   const isFr = lang === "fr";
   const h1a = (isFr && overrideH1aFr) ? overrideH1aFr : (overrideH1a ?? t.heroH1a);
@@ -79,7 +88,7 @@ export default function HeroSection({
               <div className="hero-form-label"><span>{formLabel}</span></div>
             )}
             <div style={{ overflow: "hidden", borderRadius: "16px", lineHeight: 0 }}>
-              {customForm ?? <LeadFormEmbed token={formToken} />}
+              {customForm ?? <StepLeadForm carrier={carrierTag} types={formTypes} presetType={formType} />}
             </div>
           </motion.div>
 
@@ -104,7 +113,7 @@ export default function HeroSection({
         .hero-form-label { display: none; }
         .qs-iframe { width: 100%; height: 720px; border: none; border-radius: 16px; display: block; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
         @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr !important; gap: 0 !important; display: flex !important; flex-direction: column !important; } .hero-copy { display: contents; } .hero-h1 { order: 1; margin-bottom: 16px !important; padding-top: 20px; } .hero-form-col { order: 2; margin-top: 12px; } .hero-sub { order: 3; margin-top: 20px; } .hero-ctas { order: 4; } .qs-iframe { height: 720px; } .hero-form-label { display: flex; align-items: center; justify-content: center; padding: 10px 16px; margin-bottom: 10px; background: var(--green); border-radius: 12px; } .hero-form-label span { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: -0.01em; text-align: center; } }
-        @media (max-width: 600px) { .hero-container { padding-top: 20px !important; padding-bottom: 32px !important; } .hero-h1 { font-size: clamp(1.8rem, 8vw, 2.4rem) !important; } .hero-ctas { flex-direction: column; gap: 10px; } .hero-ctas button, .hero-ctas .hero-learn-btn { width: 100%; justify-content: center; text-align: center; } .hero-form-col { margin-left: -20px; margin-right: -20px; width: calc(100% + 40px); } .qs-iframe { height: 780px; border-radius: 0; } }
+        @media (max-width: 600px) { .hero-container { padding-top: 6px !important; padding-bottom: 32px !important; } .hero-h1 { font-size: clamp(1.2rem, 5.6vw, 1.45rem) !important; line-height: 1.12 !important; margin-bottom: 6px !important; padding-top: 6px !important; letter-spacing: -0.02em !important; } .hero-form-col { margin-top: 4px !important; } .hero-ctas { flex-direction: column; gap: 10px; } .hero-ctas button, .hero-ctas .hero-learn-btn { width: 100%; justify-content: center; text-align: center; } .hero-form-col { margin-left: -20px; margin-right: -20px; width: calc(100% + 40px); } .qs-iframe { height: 780px; border-radius: 0; } }
       `}</style>
     </section>
   );

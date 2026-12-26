@@ -207,8 +207,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" as="image" href="/hero-bg.jpg" fetchPriority="high" />
         {/* Preconnect to external services */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://app.leadcapture.io" />
-        <link rel="dns-prefetch" href="https://app.leadcapture.io" />
         <link rel="dns-prefetch" href="https://maps.googleapis.com" />
         {/* JSON-LD Structured Data — for Google, LLMs & AI search */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSONLD }} />

@@ -11,6 +11,8 @@
  *   TWILIO_API_KEY_SID / TWILIO_API_KEY_SECRET   API Key (SK…) and its secret, used instead of the two above if set
  * Twilio Verify itself rate-limits repeated sends to one number; the origin allow-list stops other websites using this.
  */
+import { rateLimited } from "../_lib/rateLimit.js";
+
 const ALLOWED_ORIGIN = /^(https:\/\/((www\.)?quotes-lifeinsurance\.com|[a-z0-9-]+\.pages\.dev)|http:\/\/localhost:\d+)$/;
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -43,6 +45,10 @@ export async function onRequestPost({ request, env }) {
 
   try {
     if (b.action === "send") {
+      // 5 codes / 10 min per visitor IP, and 3 codes / 10 min per phone number (stops SMS-pumping and number harassment)
+      if (await rateLimited(request, "otp-send-ip", { limit: 5, windowSec: 600 }) ||
+          await rateLimited(request, "otp-send-phone", { limit: 3, windowSec: 600, key: phone }))
+        return json({ success: false, error: "Too many attempts. Please wait a few minutes." }, 429);
       const res = await fetch(`${base}/Verifications`, { method: "POST", headers, body: new URLSearchParams({ To: phone, Channel: "sms" }) });
       if (!res.ok) {
         console.error("[otp] send failed", res.status, (await res.text()).slice(0, 300));
@@ -51,6 +57,8 @@ export async function onRequestPost({ request, env }) {
       return json({ success: true });
     }
     if (b.action === "verify") {
+      if (await rateLimited(request, "otp-verify-ip", { limit: 15, windowSec: 600 }))
+        return json({ success: false, error: "Too many attempts. Please wait a few minutes." }, 429);
       const code = String(b.code ?? "");
       if (!/^\d{4,8}$/.test(code)) return json({ success: false, error: "Invalid code" }, 400);
       const res = await fetch(`${base}/VerificationCheck`, { method: "POST", headers, body: new URLSearchParams({ To: phone, Code: code }) });

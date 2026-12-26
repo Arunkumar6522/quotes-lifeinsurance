@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
+import StepLeadForm from "@/components/StepLeadForm";
 
 interface Props {
   open: boolean;
@@ -9,12 +10,10 @@ interface Props {
 
 export default function QuoteModal({ open, onClose }: Props) {
   const { lang } = useLang();
-  const [iframeLoading, setIframeLoading] = useState(true);
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      setIframeLoading(true);
       setClosing(false);
       return;
     }
@@ -48,7 +47,6 @@ export default function QuoteModal({ open, onClose }: Props) {
 
   const headerLabel = lang === "fr" ? "Consultation gratuite, sans obligation" : "Free Consultation, No Obligation";
   const headerTitle = lang === "fr" ? "Obtenez votre devis gratuit d'assurance vie" : "Get Your Free Life Insurance Quote";
-  const formSrc = lang === "fr" ? "/leadbot-form-fr.html" : "/leadbot-form.html";
 
   return (
     <>
@@ -87,26 +85,9 @@ export default function QuoteModal({ open, onClose }: Props) {
           >✕</button>
         </div>
 
-        {/* Form iframe — loads localized leadbot-form.html with loading spinner */}
-        <div style={{ flex: 1, overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column", position: "relative" }}>
-          {iframeLoading && (
-            <div style={{
-              position: "absolute", inset: 0, display: "flex", flexDirection: "column",
-              alignItems: "center", justifyContent: "center", background: "#fff", zIndex: 2,
-            }}>
-              <div className="quote-modal-spinner" />
-              <p style={{ marginTop: 14, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>
-                {lang === "fr" ? "Chargement du formulaire sécurisé..." : "Loading secure quote form..."}
-              </p>
-            </div>
-          )}
-          <iframe
-            src={formSrc}
-            onLoad={() => setIframeLoading(false)}
-            style={{ flex: 1, width: "100%", border: "none", display: "block" }}
-            title={headerTitle}
-            allow="clipboard-write"
-          />
+        {/* Built-in quote form (same component as the page heroes) */}
+        <div style={{ flex: 1, overflowY: "auto", background: "#fff", padding: "20px 20px 28px", WebkitOverflowScrolling: "touch" }}>
+          <StepLeadForm carrier="popup" />
         </div>
       </div>
 

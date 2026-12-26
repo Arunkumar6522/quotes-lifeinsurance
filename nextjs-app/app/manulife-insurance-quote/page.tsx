@@ -46,6 +46,7 @@ export default function ManulifePage() {
           overrideSubFr="L'assurance vie Manuvie est l'un des plus importants assureurs au Canada — offrant l'assurance temporaire, vie entière, vie universelle et le programme Vitalité Manuvie. En tant que conseillers indépendants, nous comparons Manuvie à plus de 20 assureurs canadiens. Nos conseils sont toujours"
           carrierLogo="/company/manulife.png"
           carrierName="Manulife"
+          formTypes={["term", "whole", "universal", "permanent", "not-sure"]}
         />
         {/* 2. Small intro about Manulife */}
         <ManulifeIntro />

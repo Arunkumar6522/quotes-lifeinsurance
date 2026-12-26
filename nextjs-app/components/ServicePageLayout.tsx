@@ -27,8 +27,8 @@ export interface ServicePageProps {
   videoId?: string; // optional YouTube video in main content (after description)
   sidebarVideoId?: string; // optional YouTube video in sidebar (Whole Life)
   heroVideoId?: string; // optional YouTube video in hero section right side (Universal Life)
+  formType?: string; // insurance type for the lead form (skips the "what type" question), e.g. "whole"
   leadForm?: boolean; // use the shared lead-form hero (same as the carrier landing pages)
-  formToken?: string; // override form token for this service page
   h1?: string; // keyword-rich H1, first line (falls back to title)
   h1Fr?: string;
   h1b?: string; // H1 second (green) line
@@ -176,7 +176,7 @@ export default function ServicePageLayout({ data, children }: { data: ServicePag
               overrideH1aFr={data.h1Fr ?? data.titleFr}
               overrideH1bFr={data.h1bFr ?? "Comparez et obtenez votre soumission gratuite"}
               overrideSubFr={data.heroSubFr ?? data.taglineFr}
-              formToken={data.formToken}
+              formType={data.formType}
             />
           </>
         ) : (

@@ -49,7 +49,7 @@ const data = {
   title: "Permanent Life Insurance",
   titleFr: "Assurance vie permanente",
   leadForm: true,
-  formToken: "GLFT-3PFYIDR436CM9R1G1C67DM35GDD",
+  formType: "permanent",
   h1: "Permanent Life Insurance",
   h1Fr: "Assurance vie permanente",
   h1b: "Get Your Free Quote",

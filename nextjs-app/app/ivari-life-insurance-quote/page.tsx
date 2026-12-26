@@ -8,7 +8,6 @@ import GoogleReviewsSection from "@/components/home/GoogleReviewsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import BlogSection from "@/components/home/BlogSection";
 import CtaSection from "@/components/home/CtaSection";
-import StepLeadForm from "@/components/StepLeadForm";
 import CarrierJsonLd from "@/components/CarrierJsonLd";
 import FaqAccordion from "@/components/FaqAccordion";
 import { carrierFaqs } from "@/lib/carrierFaqs";
@@ -50,7 +49,6 @@ export default function IvariPage() {
           overrideSubFr="ivari est présent sur le marché canadien depuis 1928 — offrant l'assurance temporaire, vie universelle, maladies graves et sans examen médical, incluant la formule flexible Temporaire 30 avec SelectOptions. Nous comparons ivari à plus de 20 assureurs canadiens. Nos conseils sont toujours"
           carrierLogo="/company/ivari.png"
           carrierName="ivari"
-          customForm={<StepLeadForm action="submitIvariLead" carrier="ivari" />}
         />
         {/* 2. Small intro about ivari */}
         <IvariIntro />
