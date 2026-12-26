@@ -157,6 +157,20 @@ export default function StepLeadForm({
   const [cooldown, setCooldown] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
   const calRef = useRef<HTMLInputElement>(null);
+  const ccRef = useRef<HTMLDivElement>(null);
+  const [ccOpen, setCcOpen] = useState(false);
+  const [ccQ, setCcQ] = useState("");
+  const q = ccQ.trim().toLowerCase().replace(/^\+/, "");
+  const ccList = q ? COUNTRIES.filter(([c, n, d]) => n.toLowerCase().includes(q) || c.toLowerCase() === q || d.startsWith(q)) : COUNTRIES;
+  // Names that START with the typed letters first
+  if (q) ccList.sort((x, y) => Number(y[1].toLowerCase().startsWith(q)) - Number(x[1].toLowerCase().startsWith(q)));
+  const pickCountry = (c: string) => { setCountry(c); setCcOpen(false); setCcQ(""); };
+  useEffect(() => {
+    if (!ccOpen) return;
+    const close = (e: MouseEvent) => { if (ccRef.current && !ccRef.current.contains(e.target as Node)) setCcOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [ccOpen]);
   const openCalendar = () => {
     const el = calRef.current; if (!el) return;
     el.value = validDate(f.dob) ? f.dob : "2000-01-01";
@@ -283,10 +297,26 @@ export default function StepLeadForm({
           {step.kind === "phone" && (
             <label className="slf-label">{fr ? "Téléphone" : "Phone number"}
               <div className="slf-phone">
-                <select aria-label={fr ? "Pays" : "Country"} value={country} onChange={(e) => setCountry(e.target.value)}>
-                  {COUNTRIES.map(([c, n, d]) => <option key={c} value={c}>{flag(c)} {n} (+{d})</option>)}
-                </select>
-                <span className="slf-dial" aria-hidden="true">+{dialOf(country)}</span>
+                <div className="slf-cc" ref={ccRef}>
+                  <button type="button" className="slf-cc-btn" aria-haspopup="listbox" aria-expanded={ccOpen} aria-label={`${fr ? "Pays" : "Country"}: ${COUNTRIES.find((x) => x[0] === country)?.[1]} +${dialOf(country)}`}
+                    onClick={() => { setCcOpen((o) => !o); setCcQ(""); }}>
+                    <span className="slf-cc-flag">{flag(country)}</span><span className="slf-cc-dial">+{dialOf(country)}</span><span aria-hidden="true">▾</span>
+                  </button>
+                  {ccOpen && (
+                    <div className="slf-cc-panel">
+                      <input autoFocus className="slf-cc-search" placeholder={fr ? "Rechercher un pays…" : "Search country…"} value={ccQ} onChange={(e) => setCcQ(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Escape") setCcOpen(false); if (e.key === "Enter") { e.preventDefault(); if (ccList[0]) pickCountry(ccList[0][0]); } }} />
+                      <ul role="listbox" aria-label={fr ? "Pays" : "Country"}>
+                        {ccList.map(([c, n, d]) => (
+                          <li key={c} role="option" aria-selected={c === country}>
+                            <button type="button" onClick={() => pickCountry(c)}><span>{flag(c)}</span><span className="slf-cc-name">{n}</span><span className="slf-cc-code">+{d}</span></button>
+                          </li>
+                        ))}
+                        {ccList.length === 0 && <li className="slf-cc-empty">{fr ? "Aucun résultat" : "No results"}</li>}
+                      </ul>
+                    </div>
+                  )}
+                </div>
                 <input required type="tel" inputMode="tel" autoComplete="tel-national" placeholder={dialOf(country) === "1" ? "(514) 555-0123" : ""} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
               </div>
             </label>
@@ -351,9 +381,18 @@ export default function StepLeadForm({
         .slf-cal:focus-visible { outline: 3px solid #0f1623; outline-offset: 2px; }
         .slf-cal-native { position: absolute; right: 0; bottom: 0; width: 52px !important; min-height: 0 !important; height: 1px; opacity: 0; pointer-events: none; padding: 0 !important; border: 0 !important; }
         .slf-phone { display: flex; gap: 8px; align-items: stretch; }
-        .slf-phone select { flex: 0 0 74px; min-height: 52px; width: 74px; padding: 0 4px; border: 1.5px solid #cfd6dc; border-radius: 6px; font-size: 20px; background: #fff; color: #0f1623; cursor: pointer; }
-        .slf-phone select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
-        .slf-dial { display: flex; align-items: center; font-size: 16px; font-weight: 700; color: #374151; }
+        .slf-cc { position: relative; flex: 0 0 auto; }
+        .slf-cc-btn { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px; border: 1.5px solid #cfd6dc; border-radius: 6px; background: #fff; color: #0f1623; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .slf-cc-btn:focus-visible, .slf-cc-search:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
+        .slf-cc-flag { font-size: 20px; line-height: 1; }
+        .slf-cc-panel { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(300px, 80vw); background: #fff; border: 1.5px solid #cfd6dc; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.16); padding: 8px; }
+        .slf-cc-search { width: 100%; min-height: 42px; padding: 8px 10px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 15px; margin-bottom: 6px; }
+        .slf-cc-panel ul { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+        .slf-cc-panel li button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; border: 0; background: none; font: inherit; font-size: 15px; text-align: left; cursor: pointer; border-radius: 6px; color: #0f1623; }
+        .slf-cc-panel li button:hover, .slf-cc-panel li[aria-selected="true"] button { background: #eef8f2; }
+        .slf-cc-name { flex: 1; font-weight: 600; }
+        .slf-cc-code { color: #6b7280; font-weight: 600; }
+        .slf-cc-empty { padding: 10px 8px; color: #6b7280; font-size: 14px; }
         .slf-phone input { flex: 1; min-width: 0; }
         .slf-label input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,167,89,0.18); }
         .slf-code { text-align: center; letter-spacing: 8px; font-size: 22px !important; }
