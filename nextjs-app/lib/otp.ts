@@ -6,15 +6,15 @@
  *   POST { action: "send",   phone: "+15145550123" }              -> { success: true }
  *   POST { action: "verify", phone: "+15145550123", code: "123456" } -> { success: true }
  *
- * Without an endpoint the form runs in labelled DEMO MODE (code 123456, nothing verified).
+ * The endpoint defaults to our own /api/otp Pages Function; override with NEXT_PUBLIC_OTP_ENDPOINT if needed.
  */
-const ENDPOINT = process.env.NEXT_PUBLIC_OTP_ENDPOINT;
+const ENDPOINT = process.env.NEXT_PUBLIC_OTP_ENDPOINT || "/api/otp";
 
 /**
- * DEMO MODE: true whenever no real endpoint is configured (also in production). No SMS is sent and the code 123456 is
- * accepted. Leads submitted this way are NOT marked phone-verified. Setting NEXT_PUBLIC_OTP_ENDPOINT turns this off.
+ * DEMO MODE is now opt-in: set NEXT_PUBLIC_OTP_DEMO=true at build time to skip SMS and accept the code 123456
+ * (such leads are NOT marked phone-verified). By default the form uses the real /api/otp Twilio function.
  */
-export const OTP_DEV_MOCK = !ENDPOINT;
+export const OTP_DEV_MOCK = process.env.NEXT_PUBLIC_OTP_DEMO === "true";
 
 async function call(body: Record<string, string>) {
   if (!ENDPOINT) throw new Error("OTP endpoint is not configured");
