@@ -190,6 +190,8 @@ export default function StepLeadForm({
 
   const msg = {
     generic: fr ? "Un problème est survenu. Veuillez réessayer ou nous appeler au +1-514-662-0403." : "Something went wrong. Please try again or call us at +1-514-662-0403.",
+    firstName: fr ? "Le prénom est obligatoire." : "First name is required.",
+    lastName: fr ? "Le nom est obligatoire." : "Last name is required.",
     dob: fr ? "Entrez une date de naissance valide (18 ans ou plus)." : "Enter a valid date of birth (age 18 or older).",
     phone: fr ? "Entrez un numéro de téléphone valide pour le pays choisi." : "Enter a valid phone number for the selected country.",
     code: fr ? "Code invalide. Vérifiez le code et réessayez." : "That code isn't right. Check it and try again.",
@@ -217,7 +219,11 @@ export default function StepLeadForm({
 
   const onForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (step.kind === "name") return next();
+    if (step.kind === "name") {
+      if (!f.firstName.trim()) { setErr(msg.firstName); return; }
+      if (!f.lastName.trim()) { setErr(msg.lastName); return; }
+      return next();
+    }
     if (step.kind === "dob") {
       if (!validDate(f.dob) || f.dob > maxDob || f.dob < "1900-01-01") { setErr(msg.dob); return; }
       return next();
@@ -272,11 +278,11 @@ export default function StepLeadForm({
             <>
               {/* Honeypot: hidden from people, bots fill it in */}
               <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
-              <label className="slf-label">{fr ? "Prénom" : "First name"}
-                <input required autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
+              <label className="slf-label">{fr ? "Prénom" : "First name"} <span className="slf-req" aria-hidden="true">*</span>
+                <input required aria-required="true" autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
               </label>
-              <label className="slf-label">{fr ? "Nom" : "Last name"}
-                <input required autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
+              <label className="slf-label">{fr ? "Nom" : "Last name"} <span className="slf-req" aria-hidden="true">*</span>
+                <input required aria-required="true" autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
               </label>
             </>
           )}
@@ -371,6 +377,7 @@ export default function StepLeadForm({
         .is-selected .slf-radio { border-color: var(--green); box-shadow: inset 0 0 0 4px var(--green); }
         .slf-proof { margin: 26px 0 0; text-align: center; font-size: 15px; color: #2f7d6d; }
         .slf-form { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .slf-req { color: #c0392b; }
         .slf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
         .slf-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151; }
         .slf-label input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; }
