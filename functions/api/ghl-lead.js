@@ -56,11 +56,16 @@ export async function onRequestPost({ request, env }) {
   // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing.
   if (clean(b.company)) return json({ success: true });
 
-  const firstName = clean(b.firstName, 60);
-  const lastName = clean(b.lastName, 60);
+  // Accept a single "fullName" (split into first/last for GHL); fall back to firstName/lastName if sent.
+  const full = clean(b.fullName, 120).replace(/\s+/g, " ");
+  let firstName = clean(b.firstName, 60);
+  let lastName = clean(b.lastName, 60);
+  if (full) { const i = full.indexOf(" "); firstName = (i < 0 ? full : full.slice(0, i)).slice(0, 60); lastName = i < 0 ? "" : full.slice(i + 1).slice(0, 60); }
+  const email = clean(b.email, 120);
   const phone = clean(b.phone, 16);
   const dob = clean(b.dob, 10);
-  if (!firstName) return json({ success: false, error: "First name is required" }, 400);
+  if (!firstName) return json({ success: false, error: "Name is required" }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ success: false, error: "A valid email is required" }, 400);
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json({ success: false, error: "A valid phone number is required" }, 400);
   const dobOk = /^\d{4}-\d{2}-\d{2}$/.test(dob);
 
@@ -94,7 +99,7 @@ export async function onRequestPost({ request, env }) {
 
   const contact = {
     locationId: env.GHL_LOCATION_ID,
-    firstName, ...(lastName ? { lastName } : {}), phone,
+    firstName, ...(lastName ? { lastName } : {}), email, phone,
     source: `quotes-lifeinsurance.com – ${carrier} form`,
     tags,
   };

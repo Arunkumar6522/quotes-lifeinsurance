@@ -102,7 +102,7 @@ const STEPS: Step[] = [
       { value: "over-1m", label: ["Over $1,000,000", "Plus de 1 000 000 $"] },
     ],
   },
-  { id: "name", kind: "name", title: ["What's your name?", "Quel est votre nom ?"] },
+  { id: "name", kind: "name", title: ["What's your name and email?", "Quel est votre nom et courriel ?"] },
   { id: "dob", kind: "dob", title: ["What's your date of birth?", "Quelle est votre date de naissance ?"], sub: ["Your age helps us find accurate rates.", "Votre âge nous aide à trouver des tarifs précis."] },
   { id: "phone", kind: "phone", title: ["What's your phone number?", "Quel est votre numéro de téléphone ?"], sub: OTP_ENABLED ? ["We'll text you a 6-digit code to verify it.", "Nous vous enverrons un code à 6 chiffres par texto pour le vérifier."] : ["A licensed advisor will use this number to contact you about your quote.", "Un conseiller agréé utilisera ce numéro pour vous contacter au sujet de votre soumission."] },
   { id: "otp", kind: "otp", title: ["Enter your verification code", "Entrez votre code de vérification"] },
@@ -191,7 +191,7 @@ export default function StepLeadForm({
   const offset = presetType ? 1 : 0; // number of leading questions skipped
   const [i, setI] = useState(offset);
   const [ans, setAns] = useState<Record<string, string>>(presetType ? { insuranceType: presetType } : {});
-  const [f, setF] = useState({ firstName: "", lastName: "", dob: "", phone: "", code: "", company: "" });
+  const [f, setF] = useState({ fullName: "", email: "", dob: "", phone: "", code: "", company: "" });
   const [country, setCountry] = useState("CA");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -244,7 +244,8 @@ export default function StepLeadForm({
 
   const msg = {
     generic: fr ? "Un problème est survenu. Veuillez réessayer ou nous appeler au +1-514-662-0403." : "Something went wrong. Please try again or call us at +1-514-662-0403.",
-    firstName: fr ? "Le prénom est obligatoire." : "First name is required.",
+    fullName: fr ? "Le nom complet est obligatoire." : "Full name is required.",
+    email: fr ? "Entrez une adresse courriel valide." : "Enter a valid email address.",
     dob: fr ? "Entrez une date de naissance valide (18 ans ou plus)." : "Enter a valid date of birth (age 18 or older).",
     phone: fr ? "Entrez un numéro de téléphone valide pour le pays choisi." : "Enter a valid phone number for the selected country.",
     code: fr ? "Code invalide. Vérifiez le code et réessayez." : "That code isn't right. Check it and try again.",
@@ -261,7 +262,7 @@ export default function StepLeadForm({
 
   async function sendLead(phone: string, verified: boolean) {
     try {
-      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, company: f.company });
+      await submitLead(action, { ...ans, fullName: f.fullName.trim(), email: f.email.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, company: f.company });
       router.push("/thank-you/");
     } catch { setErr(msg.generic); setBusy(false); }
   }
@@ -285,7 +286,8 @@ export default function StepLeadForm({
   const onForm = (e: React.FormEvent) => {
     e.preventDefault();
     if (step.kind === "name") {
-      if (!f.firstName.trim()) { setErr(msg.firstName); return; }
+      if (!f.fullName.trim()) { setErr(msg.fullName); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) { setErr(msg.email); return; }
       return next();
     }
     if (step.kind === "dob") {
@@ -342,11 +344,11 @@ export default function StepLeadForm({
             <>
               {/* Honeypot: hidden from people, bots fill it in */}
               <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
-              <label className="slf-label">{fr ? "Prénom" : "First name"} <span className="slf-req" aria-hidden="true">*</span>
-                <input required aria-required="true" autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
+              <label className="slf-label">{fr ? "Nom complet" : "Full name"} <span className="slf-req" aria-hidden="true">*</span>
+                <input required aria-required="true" autoComplete="name" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} />
               </label>
-              <label className="slf-label">{fr ? "Nom (facultatif)" : "Last name (optional)"}
-                <input autoComplete="family-name" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
+              <label className="slf-label">{fr ? "Courriel" : "Email"} <span className="slf-req" aria-hidden="true">*</span>
+                <input required aria-required="true" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
               </label>
             </>
           )}
