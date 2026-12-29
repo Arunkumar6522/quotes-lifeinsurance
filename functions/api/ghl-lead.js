@@ -41,8 +41,8 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Not configured" }, 500);
   }
 
-  // 6 lead submissions / 10 min per visitor IP
-  if (await rateLimited(request, "lead", { limit: 6, windowSec: 600 }))
+  // 30 lead submissions / 10 min per visitor IP
+  if (await rateLimited(request, "lead", { limit: 30, windowSec: 600 }))
     return json({ success: false, error: "Too many attempts. Please wait a few minutes." }, 429);
 
   let b;
@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing.
-  if (clean(b.company)) return json({ success: true });
+  if (clean(b.hp)) return json({ success: true });
 
   // Accept a single "fullName" (split into first/last for GHL); fall back to firstName/lastName if sent.
   const full = clean(b.fullName, 120).replace(/\s+/g, " ");

@@ -191,7 +191,7 @@ export default function StepLeadForm({
   const offset = presetType ? 1 : 0; // number of leading questions skipped
   const [i, setI] = useState(offset);
   const [ans, setAns] = useState<Record<string, string>>(presetType ? { insuranceType: presetType } : {});
-  const [f, setF] = useState({ firstName: "", lastName: "", email: "", dob: "", phone: "", code: "", company: "" });
+  const [f, setF] = useState({ firstName: "", lastName: "", email: "", dob: "", phone: "", code: "", hp: "" });
   const [country, setCountry] = useState("CA");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -263,7 +263,7 @@ export default function StepLeadForm({
 
   async function sendLead(phone: string, verified: boolean) {
     try {
-      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, company: f.company });
+      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, hp: f.hp });
       router.push("/thank-you/");
     } catch { setErr(msg.generic); setBusy(false); }
   }
@@ -345,7 +345,7 @@ export default function StepLeadForm({
           {step.kind === "name" && (
             <>
               {/* Honeypot: hidden from people, bots fill it in */}
-              <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
+              <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="zx_trap_7q" value={f.hp} onChange={(e) => setF({ ...f, hp: e.target.value })} />
               <label className="slf-label">{fr ? "Prénom" : "First name"} <span className="slf-req" aria-hidden="true">*</span>
                 <input required aria-required="true" autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
               </label>
