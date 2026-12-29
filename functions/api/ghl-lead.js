@@ -33,7 +33,7 @@ const clean = (v, max = 80) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "")
 
 /** Backup copy of every lead into the Google Sheet (tab "leads_backup") via the Apps Script web app. Best-effort, never blocks the visitor. */
 async function backupToSheet(env, row) {
-  if (!env.LEAD_BACKUP_URL) return;
+  if (!env.LEAD_BACKUP_URL) return "not-configured";
   try {
     const res = await fetch(env.LEAD_BACKUP_URL, {
       method: "POST",
@@ -42,13 +42,25 @@ async function backupToSheet(env, row) {
       redirect: "follow",
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) console.error("[ghl-lead] sheet backup failed", res.status);
+    if (!res.ok) { console.error("[ghl-lead] sheet backup failed", res.status); return `http-${res.status}`; }
+    const out = (await res.text()).slice(0, 200);
+    if (!/"success"\s*:\s*true/.test(out)) { console.error("[ghl-lead] sheet backup rejected", out); return "rejected"; }
+    return "ok";
   } catch (err) {
     console.error("[ghl-lead] sheet backup error", String(err));
+    return "error";
   }
 }
 
-export async function onRequestPost({ request, env }) {
+// X-Lead-Backup response header reports whether the sheet backup ran (ok / not-configured / rejected / error), for troubleshooting.
+export async function onRequestPost(ctx) {
+  const state = {};
+  const res = await handle(ctx, state);
+  res.headers.set("X-Lead-Backup", state.backup || "n/a");
+  return res;
+}
+
+async function handle({ request, env }, state) {
   const origin = request.headers.get("Origin");
   if (origin && !ALLOWED_ORIGIN.test(origin)) return json({ success: false, error: "Forbidden" }, 403);
 
@@ -168,7 +180,7 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Server error" }, 500);
   } finally {
     // Backup runs whether or not GoHighLevel accepted the lead, so no lead is ever lost.
-    await backupToSheet(env, {
+    state.backup = await backupToSheet(env, {
       firstName, lastName, email, phone, dob: dobOk ? dob : "",
       insuranceType: LABELS.insuranceType[answers.insuranceType] || answers.insuranceType,
       province: PROVINCES[answers.province] || answers.province,
