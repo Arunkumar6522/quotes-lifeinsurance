@@ -421,6 +421,9 @@ export default function StepLeadForm({
             </>
           )}
           {err && <p className="slf-error" role="alert">{err}</p>}
+          {busy && step.kind === "phone" && !OTP_ENABLED && (
+            <p className="slf-saving" role="status"><span className="slf-spin" aria-hidden="true" />{fr ? "Envoi de votre demande… veuillez ne pas fermer cette page." : "Sending your request… please don't close this page."}</p>
+          )}
           <button type="submit" className="slf-submit" disabled={busy}>
             {busy ? (fr ? "Veuillez patienter…" : "Please wait…")
               : step.kind === "phone" ? (OTP_ENABLED ? (fr ? "Envoyer le code" : "Send code") : (fr ? "Obtenir ma soumission gratuite" : "Get My Free Quote"))
@@ -494,6 +497,9 @@ export default function StepLeadForm({
         .slf-submit:disabled { opacity: 0.7; cursor: wait; }
         .slf-link { background: none; border: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--green); cursor: pointer; align-self: center; padding: 6px; }
         .slf-link:disabled { color: #9aa3ad; cursor: default; }
+        .slf-saving { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; color: #0b3b6f; }
+        .slf-spin { width: 18px; height: 18px; border: 3px solid #cbd9ea; border-top-color: #0b3b6f; border-radius: 50%; animation: slfspin .8s linear infinite; }
+        @keyframes slfspin { to { transform: rotate(360deg); } }
         .slf-error { color: #b42318; font-size: 14px; margin: 0; text-align: center; }
         .slf-dev { background: #fff4d6; color: #7a5a00; font-size: 12px; font-weight: 700; text-align: center; border-radius: 6px; padding: 6px 8px; margin: 0; }
         .slf-legal { font-size: 12px; color: #6b7280; text-align: center; margin: 0; }

@@ -81,8 +81,18 @@ async function handle({ request, env }, state) {
     return json({ success: false, error: "Invalid JSON" }, 400);
   }
 
-  // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing.
-  if (clean(b.hp)) return json({ success: true });
+  // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing, but keep a copy in the
+  // sheet (flagged, NOT sent to GoHighLevel) so a real lead wrongly caught by browser autofill is never lost.
+  if (clean(b.hp)) {
+    state.backup = env.LEAD_BACKUP_URL ? "honeypot" : "not-configured";
+    state.bg.push(backupToSheet(env, {
+      firstName: clean(b.firstName, 60), lastName: clean(b.lastName, 60), email: clean(b.email, 120), phone: clean(b.phone, 16),
+      dob: clean(b.dob, 10), insuranceType: clean(b.insuranceType, 30), province: clean(b.province, 3), smoker: clean(b.smoker, 12),
+      term: clean(b.term, 10), coverage: clean(b.coverage, 12), carrier: clean(b.carrier, 30), language: b.language === "fr" ? "fr" : "en",
+      phoneVerified: "no", page: clean(b.page, 200), ghlStatus: "BLOCKED: hidden field filled (not sent to GHL)",
+    }));
+    return json({ success: true });
+  }
 
   // Accept a single "fullName" (split into first/last for GHL); fall back to firstName/lastName if sent.
   const full = clean(b.fullName, 120).replace(/\s+/g, " ");
