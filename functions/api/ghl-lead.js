@@ -54,9 +54,11 @@ async function backupToSheet(env, row) {
 
 // X-Lead-Backup response header reports whether the sheet backup ran (ok / not-configured / rejected / error), for troubleshooting.
 export async function onRequestPost(ctx) {
-  const state = {};
+  const state = { bg: [] };
   const res = await handle(ctx, state);
   res.headers.set("X-Lead-Backup", state.backup || "n/a");
+  // Reply only after the contact, note, opportunity AND sheet backup have all finished (they run in parallel).
+  await Promise.allSettled(state.bg);
   return res;
 }
 
@@ -147,7 +149,7 @@ async function handle({ request, env }, state) {
     const contactId = data?.contact?.id;
 
     // 2) Note with the full quiz answers, 3) optional opportunity. Best-effort: the contact already exists, so a failure
-    //    here is logged but never fails the visitor's submission. Awaited so the Worker isn't cut off after responding.
+    //    here is logged but never fails the visitor's submission. Runs in parallel with the sheet backup; the reply waits for both.
     if (contactId) {
       const lines = [
         `New ${carrier} quote request (website form, ${lang.toUpperCase()})`,
@@ -167,12 +169,14 @@ async function handle({ request, env }, state) {
           pipelineStageId: env.GHL_PIPELINE_STAGE_ID, status: "open", contactId, source: contact.source,
         })]);
       }
-      const results = await Promise.allSettled(extras.map(([, p]) => p));
-      for (let i = 0; i < results.length; i++) {
-        const r = results[i];
-        if (r.status === "rejected") console.error(`[ghl-lead] ${extras[i][0]} error`, String(r.reason));
-        else if (!r.value.ok) console.error(`[ghl-lead] ${extras[i][0]} failed`, r.value.status, (await r.value.text()).slice(0, 200));
-      }
+      state.bg.push((async () => {
+        const results = await Promise.allSettled(extras.map(([, p]) => p));
+        for (let i = 0; i < results.length; i++) {
+          const r = results[i];
+          if (r.status === "rejected") console.error(`[ghl-lead] ${extras[i][0]} error`, String(r.reason));
+          else if (!r.value.ok) console.error(`[ghl-lead] ${extras[i][0]} failed`, r.value.status, (await r.value.text()).slice(0, 200));
+        }
+      })());
     }
     return json({ success: true });
   } catch (err) {
@@ -180,7 +184,8 @@ async function handle({ request, env }, state) {
     return json({ success: false, error: "Server error" }, 500);
   } finally {
     // Backup runs whether or not GoHighLevel accepted the lead, so no lead is ever lost.
-    state.backup = await backupToSheet(env, {
+    state.backup = env.LEAD_BACKUP_URL ? "queued" : "not-configured";
+    state.bg.push(backupToSheet(env, {
       firstName, lastName, email, phone, dob: dobOk ? dob : "",
       insuranceType: LABELS.insuranceType[answers.insuranceType] || answers.insuranceType,
       province: PROVINCES[answers.province] || answers.province,
@@ -189,7 +194,7 @@ async function handle({ request, env }, state) {
       coverage: LABELS.coverage[answers.coverage] || answers.coverage,
       carrier, language: lang, phoneVerified: b.phoneVerified === "true" ? "yes" : "no",
       page: clean(b.page, 200), ghlStatus,
-    });
+    }));
   }
 }
 
