@@ -13,7 +13,6 @@
  * Contact fields used: firstName, lastName, phone, dateOfBirth, source, tags. The quiz answers are saved as tags and
  * as a Note, so no custom fields have to be set up in GoHighLevel.
  */
-import { rateLimited } from "../_lib/rateLimit.js";
 
 const GHL = "https://services.leadconnectorhq.com";
 const ALLOWED_ORIGIN = /^(https:\/\/((www\.)?quotes-lifeinsurance\.com|[a-z0-9-]+\.pages\.dev)|http:\/\/localhost:\d+)$/;
@@ -41,9 +40,6 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Not configured" }, 500);
   }
 
-  // 30 lead submissions / 10 min per visitor IP
-  if (await rateLimited(request, "lead", { limit: 30, windowSec: 600 }))
-    return json({ success: false, error: "Too many attempts. Please wait a few minutes." }, 429);
 
   let b;
   try {
