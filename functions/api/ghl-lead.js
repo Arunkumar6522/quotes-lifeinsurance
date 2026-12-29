@@ -31,6 +31,23 @@ const json = (body, status = 200) =>
 const PROVINCES = { ON: "Ontario", AB: "Alberta", BC: "British Columbia", QC: "Quebec", NU: "Nunavut", NT: "Northwest Territories", SK: "Saskatchewan", YT: "Yukon", PE: "Prince Edward Island", NS: "Nova Scotia", MB: "Manitoba", NL: "Newfoundland and Labrador", NB: "New Brunswick" };
 const clean = (v, max = 80) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 
+/** Backup copy of every lead into the Google Sheet (tab "leads_backup") via the Apps Script web app. Best-effort, never blocks the visitor. */
+async function backupToSheet(env, row) {
+  if (!env.LEAD_BACKUP_URL) return;
+  try {
+    const res = await fetch(env.LEAD_BACKUP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "submitLead", secret: env.LEAD_BACKUP_SECRET || "", ...row }),
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) console.error("[ghl-lead] sheet backup failed", res.status);
+  } catch (err) {
+    console.error("[ghl-lead] sheet backup error", String(err));
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   if (origin && !ALLOWED_ORIGIN.test(origin)) return json({ success: false, error: "Forbidden" }, 403);
@@ -103,14 +120,17 @@ export async function onRequestPost({ request, env }) {
     tags,
   };
 
+  let ghlStatus = "error";
   try {
     // 1) Upsert contact (dedupes on phone). If GHL rejects the date format, retry without it — never lose the lead.
     let res = await call("/contacts/upsert", dobOk ? { ...contact, dateOfBirth: dob } : contact);
     if (!res.ok && dobOk && res.status >= 400 && res.status < 500) res = await call("/contacts/upsert", contact);
     if (!res.ok) {
       console.error("[ghl-lead] upsert failed", res.status, (await res.text()).slice(0, 300));
+      ghlStatus = `failed ${res.status}`;
       return json({ success: false, error: "Could not save lead" }, 502);
     }
+    ghlStatus = "saved";
     const data = await res.json();
     const contactId = data?.contact?.id;
 
@@ -146,6 +166,18 @@ export async function onRequestPost({ request, env }) {
   } catch (err) {
     console.error("[ghl-lead] error", String(err));
     return json({ success: false, error: "Server error" }, 500);
+  } finally {
+    // Backup runs whether or not GoHighLevel accepted the lead, so no lead is ever lost.
+    await backupToSheet(env, {
+      firstName, lastName, email, phone, dob: dobOk ? dob : "",
+      insuranceType: LABELS.insuranceType[answers.insuranceType] || answers.insuranceType,
+      province: PROVINCES[answers.province] || answers.province,
+      smoker: LABELS.smoker[answers.smoker] || answers.smoker,
+      term: LABELS.term[answers.term] || answers.term,
+      coverage: LABELS.coverage[answers.coverage] || answers.coverage,
+      carrier, language: lang, phoneVerified: b.phoneVerified === "true" ? "yes" : "no",
+      page: clean(b.page, 200), ghlStatus,
+    });
   }
 }
 
