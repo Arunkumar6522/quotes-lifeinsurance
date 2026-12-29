@@ -191,7 +191,9 @@ export default function StepLeadForm({
   const offset = presetType ? 1 : 0; // number of leading questions skipped
   const [i, setI] = useState(offset);
   const [ans, setAns] = useState<Record<string, string>>(presetType ? { insuranceType: presetType } : {});
-  const [f, setF] = useState({ firstName: "", lastName: "", email: "", dob: "", phone: "", code: "", hp: "" });
+  const [f, setF] = useState({ firstName: "", lastName: "", email: "", dob: "", phone: "", code: "" });
+  const startedAt = useRef(0); // when the form appeared - used to spot scripts that "fill" it instantly
+  useEffect(() => { startedAt.current = Date.now(); }, []);
   const [country, setCountry] = useState("CA");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -263,7 +265,7 @@ export default function StepLeadForm({
 
   async function sendLead(phone: string, verified: boolean) {
     try {
-      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, hp: f.hp });
+      await submitLead(action, { ...ans, firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), dob: f.dob, phone, phoneVerified: verified ? "true" : "false", carrier, language: lang, elapsed: String(startedAt.current ? Date.now() - startedAt.current : "") });
       router.push("/thank-you/");
     } catch { setErr(msg.generic); setBusy(false); }
   }
@@ -344,8 +346,6 @@ export default function StepLeadForm({
         <form onSubmit={onForm} className="slf-form">
           {step.kind === "name" && (
             <>
-              {/* Honeypot: hidden from people, bots fill it in */}
-              <input className="slf-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="zx_trap_7q" value={f.hp} onChange={(e) => setF({ ...f, hp: e.target.value })} />
               <label className="slf-label">{fr ? "Prénom" : "First name"} <span className="slf-req" aria-hidden="true">*</span>
                 <input required aria-required="true" autoComplete="given-name" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
               </label>
@@ -464,7 +464,6 @@ export default function StepLeadForm({
         .slf-proof { margin: 26px 0 0; text-align: center; font-size: 15px; color: #2f7d6d; }
         .slf-form { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
         .slf-req { color: #c0392b; }
-        .slf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
         .slf-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151; }
         .slf-label input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #cfd6dc; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 600; color: #0f1623; background: #fff; }
         .slf-dobset { border: 0; padding: 0; margin: 0; min-width: 0; }

@@ -81,15 +81,17 @@ async function handle({ request, env }, state) {
     return json({ success: false, error: "Invalid JSON" }, 400);
   }
 
-  // Honeypot: real visitors never fill this hidden field. Pretend success so bots learn nothing, but keep a copy in the
-  // sheet (flagged, NOT sent to GoHighLevel) so a real lead wrongly caught by browser autofill is never lost.
-  if (clean(b.hp)) {
-    state.backup = env.LEAD_BACKUP_URL ? "honeypot" : "not-configured";
+  // Bot check: a real person needs many seconds to go through the steps. If the form reports < 3s since it appeared,
+  // it was filled by a script: pretend success, keep a flagged copy in the sheet only (NOT sent to GoHighLevel).
+  // (No hidden "honeypot" field any more: browser autofill was filling it and blocking real leads.)
+  const elapsedMs = b.elapsed === undefined || b.elapsed === "" ? NaN : Number(b.elapsed);
+  if (Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < 3000) {
+    state.backup = env.LEAD_BACKUP_URL ? "too-fast" : "not-configured";
     state.bg.push(backupToSheet(env, {
       firstName: clean(b.firstName, 60), lastName: clean(b.lastName, 60), email: clean(b.email, 120), phone: clean(b.phone, 16),
       dob: clean(b.dob, 10), insuranceType: clean(b.insuranceType, 30), province: clean(b.province, 3), smoker: clean(b.smoker, 12),
       term: clean(b.term, 10), coverage: clean(b.coverage, 12), carrier: clean(b.carrier, 30), language: b.language === "fr" ? "fr" : "en",
-      phoneVerified: "no", page: clean(b.page, 200), ghlStatus: "BLOCKED: hidden field filled (not sent to GHL)",
+      phoneVerified: "no", page: clean(b.page, 200), ghlStatus: "BLOCKED: form filled in under 3 seconds (not sent to GHL)",
     }));
     return json({ success: true });
   }
