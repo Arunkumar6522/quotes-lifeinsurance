@@ -81,20 +81,10 @@ async function handle({ request, env }, state) {
     return json({ success: false, error: "Invalid JSON" }, 400);
   }
 
-  // Bot check: a real person needs many seconds to go through the steps. If the form reports < 3s since it appeared,
-  // it was filled by a script: pretend success, keep a flagged copy in the sheet only (NOT sent to GoHighLevel).
-  // (No hidden "honeypot" field any more: browser autofill was filling it and blocking real leads.)
+  // No bot blocking: every submission is saved to GoHighLevel and the sheet. If the form was filled in under 3 seconds
+  // (almost certainly a script), the sheet's status column just says so, so you can spot it.
   const elapsedMs = b.elapsed === undefined || b.elapsed === "" ? NaN : Number(b.elapsed);
-  if (Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < 3000) {
-    state.backup = env.LEAD_BACKUP_URL ? "too-fast" : "not-configured";
-    state.bg.push(backupToSheet(env, {
-      firstName: clean(b.firstName, 60), lastName: clean(b.lastName, 60), email: clean(b.email, 120), phone: clean(b.phone, 16),
-      dob: clean(b.dob, 10), insuranceType: clean(b.insuranceType, 30), province: clean(b.province, 3), smoker: clean(b.smoker, 12),
-      term: clean(b.term, 10), coverage: clean(b.coverage, 12), carrier: clean(b.carrier, 30), language: b.language === "fr" ? "fr" : "en",
-      phoneVerified: "no", page: clean(b.page, 200), ghlStatus: "BLOCKED: form filled in under 3 seconds (not sent to GHL)",
-    }));
-    return json({ success: true });
-  }
+  const botNote = Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < 3000 ? ` | suspected bot: form filled in ${(elapsedMs / 1000).toFixed(1)}s` : "";
 
   // Accept a single "fullName" (split into first/last for GHL); fall back to firstName/lastName if sent.
   const full = clean(b.fullName, 120).replace(/\s+/g, " ");
@@ -205,7 +195,7 @@ async function handle({ request, env }, state) {
       term: LABELS.term[answers.term] || answers.term,
       coverage: LABELS.coverage[answers.coverage] || answers.coverage,
       carrier, language: lang, phoneVerified: b.phoneVerified === "true" ? "yes" : "no",
-      page: clean(b.page, 200), ghlStatus,
+      page: clean(b.page, 200), ghlStatus: ghlStatus + botNote,
     }));
   }
 }

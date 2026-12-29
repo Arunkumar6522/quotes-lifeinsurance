@@ -192,10 +192,10 @@ export default function StepLeadForm({
   const [i, setI] = useState(offset);
   const [ans, setAns] = useState<Record<string, string>>(presetType ? { insuranceType: presetType } : {});
   const [f, setF] = useState({ firstName: "", lastName: "", email: "", dob: "", phone: "", code: "" });
-  const startedAt = useRef(0); // when the form appeared - used to spot scripts that "fill" it instantly
-  useEffect(() => { startedAt.current = Date.now(); }, []);
   const [country, setCountry] = useState("CA");
   const [busy, setBusy] = useState(false);
+  const startedAt = useRef(0); // when the form appeared - only used to note in the sheet if it was filled suspiciously fast
+  useEffect(() => { startedAt.current = Date.now(); }, []);
   const [err, setErr] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const head = useRef<HTMLHeadingElement>(null);
