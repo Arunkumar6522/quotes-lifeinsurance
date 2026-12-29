@@ -29,6 +29,7 @@ const LABELS = {
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+const PROVINCES = { ON: "Ontario", AB: "Alberta", BC: "British Columbia", QC: "Quebec", NU: "Nunavut", NT: "Northwest Territories", SK: "Saskatchewan", YT: "Yukon", PE: "Prince Edward Island", NS: "Nova Scotia", MB: "Manitoba", NL: "Newfoundland and Labrador", NB: "New Brunswick" };
 const clean = (v, max = 80) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
 
 export async function onRequestPost({ request, env }) {
@@ -64,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   const email = clean(b.email, 120);
   const phone = clean(b.phone, 16);
   const dob = clean(b.dob, 10);
-  if (!firstName) return json({ success: false, error: "Name is required" }, 400);
+  if (!firstName || !lastName) return json({ success: false, error: "First and last name are required" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ success: false, error: "A valid email is required" }, 400);
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json({ success: false, error: "A valid phone number is required" }, 400);
   const dobOk = /^\d{4}-\d{2}-\d{2}$/.test(dob);
@@ -100,6 +101,8 @@ export async function onRequestPost({ request, env }) {
   const contact = {
     locationId: env.GHL_LOCATION_ID,
     firstName, ...(lastName ? { lastName } : {}), email, phone,
+    // Province goes on the contact's State field (shows as {{contact.state}} in notifications)
+    ...(PROVINCES[answers.province] ? { state: PROVINCES[answers.province], country: "CA" } : {}),
     source: `quotes-lifeinsurance.com – ${carrier} form`,
     tags,
   };
